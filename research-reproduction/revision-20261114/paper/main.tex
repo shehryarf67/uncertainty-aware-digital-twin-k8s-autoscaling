@@ -1,4 +1,4 @@
-\documentclass[10pt,twocolumn,a4paper]{article}
+    \documentclass[10pt,twocolumn,a4paper]{article}
 \usepackage[margin=18mm,columnsep=6mm]{geometry}
 \usepackage{amsmath,amssymb,booktabs,microtype,graphicx,tikz,pgfplots}
 \usepackage[hidelinks,hyperfootnotes=false]{hyperref}
@@ -85,6 +85,63 @@ For the next tests, we needed a service that could saturate on the local host. W
 The pilot archive contains fifteen trials. Across its three repetitions, the dual policy averaged 10.40\% request violations and met the SLO once. The point-only Twin averaged 39.67\%. In the dual-policy logs, 12 of 48 decisions had a latency margin above 500 ms before the model added any predicted latency. Every candidate then failed the check and the code fell back to six replicas. A residual measured while requests queue at the current replica count can therefore disqualify a larger deployment too. We addressed that failure by sizing from CPU work per ready replica measured in fixed-capacity tests.
 
 \section{Controller Revision}
+\begin{figure*}[t]
+\centering
+\begingroup
+\definecolor{ink}{HTML}{182D3E}
+\definecolor{edge}{HTML}{35566C}
+\definecolor{lane}{HTML}{F2F6F8}
+\definecolor{profile}{HTML}{E9F2EE}
+\definecolor{guard}{HTML}{E4EEF6}
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[
+  x=1cm,y=1cm,font=\small,text=ink,
+  block/.style={draw=edge,line width=.55pt,rounded corners=1.5pt,fill=white,
+    align=center,text width=3.49cm,inner sep=2pt,minimum height=1.05cm},
+  flow/.style={draw=edge,line width=.8pt,->},
+  diagnostic/.style={flow,dashed},
+  note/.style={font=\footnotesize,align=center},
+  heading/.style={font=\small\bfseries,anchor=west}
+]
+\path[use as bounding box] (0,0) rectangle (17.1,6.37);
+\fill[lane,rounded corners=2pt] (0.04,4.56) rectangle (17.02,6.33);
+\fill[lane,rounded corners=2pt] (0.04,0.36) rectangle (17.02,4.35);
+\node[heading] at (0.18,6.14) {Offline capacity calibration};
+\node[block,fill=profile] (profile) at (2.12,5.36)
+  {\textbf{Fixed-capacity tests}\\Load, CPU, replicas\\and response time};
+\node[block,fill=profile] (threshold) at (10.43,5.36)
+  {\textbf{Capacity threshold}\\SLO and P99 checks;\\headroom and cap};
+\node[block,fill=profile] (curve) at (14.64,5.36)
+  {\textbf{Isotonic model}\\Work per replica\\to effective P99};
+\draw[flow] (profile.east) --  (threshold.west);
+\draw[flow] (profile.east) -- (5.15,5.36) -- (5.15,6.06) -| (curve.north);
+
+\node[heading] at (0.18,4.07) {Live control loop};
+\node[block] (telemetry) at (2.12,2.96)
+  {\textbf{Observe}\\Arrivals, CPU, latency,\\status and replica state};
+\node[block] (estimate) at (6.23,2.96)
+  {\textbf{Demand and CPU}\\Recent rates, matured\\errors and CPU history};
+\node[block,fill=guard] (guard) at (10.43,2.96)
+  {\textbf{Replica target}\\Capacity sizing;\\reserve and guards};
+\node[block] (cluster) at (14.64,2.96)
+  {\textbf{Kubernetes}\\Set desired replicas;\\track readiness};
+\draw[flow] (telemetry) -- (estimate);
+\draw[flow] (estimate) -- (guard);
+\draw[flow] (guard) -- (cluster);
+\draw[flow] (threshold.south) -- (guard.north);
+\node[block,minimum height=.72cm] (diag) at (8.33,1.63)
+  {\textbf{Decision log}\\P99 and feasibility};
+\draw[diagnostic] (guard.south) |- (diag.east);
+\draw[diagnostic,-] (curve.east) -- (16.82,5.36) -- (16.82,1.13) -- (14.77,1.13);
+\draw[diagnostic] (14.51,1.13) -- (8.33,1.13) -- (diag.south);
+\draw[flow] (cluster.south) -- (14.64,.58) -- node[note,above,fill=lane,inner sep=1.5pt] {Request outcomes and desired / ready replica state} (2.12,.58) -- (telemetry.south);
+\end{tikzpicture}
+}
+\endgroup
+\caption{Methodology framework. Fixed-capacity tests supply the live sizing threshold and the isotonic response model. The controller uses observed telemetry to choose a replica target and receives request outcomes and replica state as feedback. Dashed arrows feed the decision log.}
+\label{fig:architecture}
+\end{figure*}
+
 \subsection{Objective and Capacity Evidence}
 A request complies only if HTTP status is 200 and measured client latency $\ell_i\leq500$ ms. The request objective is
 \begin{equation}v=\frac{1}{N}\sum_i\mathbf1\{\mathrm{status}_i\ne200\lor\ell_i>500\mathrm{\ ms}\}\leq0.01.\label{eq:slo}\end{equation}
@@ -117,17 +174,7 @@ The factor $\beta_t\in[0.5,1]$ reduces the usable capacity threshold after press
 
 Before removing a replica, the code checks two counters. It needs three consecutive recommendations below the current desired count and at least three clean observations. The current deployment must also have as many ready replicas as desired, with cumulative violations at or below 0.5\%. If those checks pass, the controller drops at most one replica at that decision.
 
-The implementation first computes the raw requirement from Equation~\ref{eq:sizing}, clips it to the reserve and ceiling, and applies the pressure and scale-down rules to obtain a target. At that target, it divides upper demand times estimated CPU cost by the target count and evaluates the isotonic curve. The feasibility flag requires work at or below the largest profiled input, predicted P99 at most 500 ms, and the raw requirement within the ceiling. Both diagnostics are logged after target selection. Actual SLO compliance comes from measured requests.
-
-\begin{figure}[t]\centering
-\resizebox{\columnwidth}{!}{\begin{tikzpicture}[font=\footnotesize]
-\node[draw,align=center] (o) at (0,0) {Observed requests\\and replica state};
-\node[draw,align=center] (p) at (3.4,0) {Demand bound\\and CPU-cost history};
-\node[draw,align=center] (t) at (3.4,-1.4) {Capacity envelope\\and pressure guards};
-\node[draw,align=center] (a) at (0,-1.4) {Reserve and readiness\\aware replica execution};
-\draw[->] (o)--(p);\draw[->] (p)--(t);\draw[->] (t)--(a);\draw[->] (a)--(o);
-\end{tikzpicture}}
-\caption{Implemented revision. Decisions use only observed telemetry; future traffic and work schedules remain confined to the load generator.}\label{fig:architecture}\end{figure}
+The implementation first computes the raw requirement from Equation~\ref{eq:sizing}, clips it to the reserve and ceiling, and applies the pressure and scale-down rules to obtain a target. At that target, it divides upper demand times estimated CPU cost by the target count and evaluates the isotonic curve. The feasibility flag requires work at or below the largest profiled input, predicted P99 at most 500 ms, and the raw requirement within the ceiling. Both diagnostics are logged after target selection. Actual SLO compliance comes from measured requests. Figure~\ref{fig:architecture} shows the calibration inputs and live control loop.
 
 \section{Experimental Design}
 \subsection{Repeated Kubernetes Evaluation}
