@@ -15,10 +15,18 @@
   "displayed_ablation_equality_verified": true,
   "all_table_cells_equations_plot_coordinates_and_bibliography_preserved": false,
   "citations_resolve": 33,
-  "source_sha256": "1ec6f93a2b24c48d1569a4f2d9d0c58e1df81d89e26b5d44fbd39f91ec128f48",
-  "pdf_sha256": "74bf8455cee323a3b3117f0c7def7decef82296c1a43c5b6dd4366fe4f66515d",
+  "source_sha256": "bab70db39142fd57ff04436f4437df401fd4d2e2d7ac8c309926db7957c351a1",
+  "pdf_sha256": "b53196d2a01cc251a8cf5d182508f6af9318eeb7c6db6ec2e20b8b0945e16849",
   "pages": 10,
   "overleaf_compile_errors": 0,
   "overleaf_compile_warnings": 0,
-  "scope": "Reviewer 1 revision; primary interval endpoints recomputed; no new experimental trials"
+  "scope": "Reviewer revision with additional matched live startup-delay trials",
+  "matched_startup_delay": {
+    "valid_trials": 33,
+    "valid_requests": 91080,
+    "paired_trials": 32,
+    "paired_requests": 86960,
+    "invalid_attempts": 2,
+    "archive": "Review/startup-delay-evidence.zip"
+  }
 }

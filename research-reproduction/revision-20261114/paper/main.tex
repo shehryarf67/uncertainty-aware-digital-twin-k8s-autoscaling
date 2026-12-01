@@ -1,10 +1,12 @@
     \documentclass[10pt,twocolumn,a4paper]{article}
-\usepackage[margin=18mm,columnsep=6mm]{geometry}
+\usepackage[left=18mm,right=18mm,top=15mm,bottom=15mm,columnsep=6mm]{geometry}
 \usepackage{amsmath,amssymb,booktabs,microtype,graphicx,tikz,pgfplots}
 \usepackage[hidelinks,hyperfootnotes=false]{hyperref}
 \usepackage{xurl,placeins}
 \pgfplotsset{compat=1.18}
 \setlength{\emergencystretch}{1em}
+\setlength{\textfloatsep}{13pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{13pt plus 2pt minus 2pt}
 \newsavebox{\databox}
 \renewcommand{\dbltopfraction}{.9}
 \renewcommand{\textfraction}{.1}
@@ -207,6 +209,11 @@ The generator uses absolute send deadlines, jittered request slots and no connec
 
 A monitor reads desired and ready counts about once per second. The harness integrates desired allocation through the end of the trial. The archive lets us bound the contribution after the final sample because it retains the sample times but omits the exact end clock. A trial must complete, record one decision observation per cycle, send the expected number of requests and have zero sampler errors. Maximum dispatch delay, sampler gap and decision lateness must be below 500 ms, three seconds and one second, respectively. The protocol allows one retry for timing-invalid runs and stores both attempts. An SLO miss alone does not trigger a retry.
 
+\subsection{Matched Startup-Delay Trials}
+We ran a separate live campaign with both controllers starting at eight ready replicas and bounded to 8--16. The frozen plan crossed the abrupt batch workload and a continuous workload with a sustained step to 60 requests/s at 1.4 units of CPU work with two configured pod startup delays (5 and 24 s). Each cell used four paired seeds. The HPA settings, guarded controller and timing validity cutoffs stayed fixed. Recovery is the time from burst onset to the end of the first of two consecutive eight-second request-send blocks meeting the SLO.
+
+Both slow sustained guarded attempts at seed 1451 logged all scheduled requests but failed the 500-ms dispatch cutoff (975 and 985 ms). We retained both attempts and omitted the unmatched HPA trial from paired estimates. For the continuation we wrote logs to WSL's native filesystem and specified a fresh matched pair at seed 1679 before running it. The campaign retained 33 valid trials (91,080 requests), of which 32 (86,960 requests) form the 16 reported pairs.
+
 \subsection{Historical Bounds and Independent Plant}
 For the historical bound analysis, we reuse saved causal forecasts and do not retrain the predictors. We take the first 20\% of eligible outer-test targets as a new calibration prefix: 4,878 NASA observations and 7,518 WorldCup observations. This leaves 19,512 and 30,072 targets for evaluation. The static correction uses the prefix's upper-error quantile. The adaptive correction starts from its last forty errors and updates after each new outcome. This analysis measures how often the demand stays below an upper bound; it does not test application response time.
 
@@ -353,6 +360,19 @@ Continuous & 3/3 & 3/3 & 0.00 & 0.00 & 29.15 & 17.09\\
 
 Both policies met the SLO in all nine matched cells, with zero violations across 28,866 requests. Guarded control averaged 28.07 desired pod-minutes and HPA averaged 17.09. The allocation difference favoured HPA in each workload (Table~\ref{tab:reserve_hpa}). The higher minimum was sufficient for HPA in the follow-up. Because this cohort used different seeds, it provides a matched comparison under the higher minimum and leaves the effect of changing the minimum within the primary cohort unmeasured.
 
+\subsection{Matched Startup-Delay Results}
+\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{2.5pt}
+\caption{Live startup-delay comparison with four pairs per cell. Entries show guarded control / CPU HPA. Violations are mean trial percentages. Allocation is mean desired pod-minutes.}\label{tab:startup}
+\begin{tabular}{llrrr}\toprule
+Delay & Load & SLO trials & Violations (\%) & Allocation\\\midrule
+5 s & Abrupt & 4/4 / 4/4 & 0.04 / 0.00 & 28.75 / 17.08\\
+24 s & Abrupt & 4/4 / 4/4 & 0.25 / 0.00 & 28.78 / 17.08\\
+5 s & Sustained & 0/4 / 0/4 & 5.79 / 8.74 & 29.22 / 25.14\\
+24 s & Sustained & 0/4 / 0/4 & 5.29 / 5.70 & 29.25 / 24.94\\
+\bottomrule\end{tabular}
+\end{table}
+Under abrupt load both policies met the SLO at both delays, with HPA using about 41\% fewer desired pod-minutes. Under sustained load neither met the full-trial SLO. Median recovery for guarded control and HPA was 28 versus 56 s at 5 s startup and 40 versus 56 s at 24 s startup. Guarded-minus-HPA violation differences were $-2.95$ and $-0.42$ percentage points, with descriptive paired bootstrap intervals $[-7.20,1.30]$ and $[-2.00,1.15]$. Among the three seeds shared across both delays, sustained-load violations rose from 5.17\% to 5.77\% for guarded control and 6.07\% to 6.93\% for HPA. The different seed sets and the change in log storage limit comparisons of the raw delay averages.
+
 \subsection{Ablation and Stress Sensitivity}
 
 \begin{table}[t]\centering\small\setlength{\tabcolsep}{3pt}
@@ -392,7 +412,7 @@ The 1000 rollouts supplement the preserved 350-rollout pilot. In Table~\ref{tab:
 \section{Discussion and Limitations}
 \textbf{Pilot and primary capacity settings.} The pilot starts at one replica and can request up to six. In the primary study the adaptive policies begin at eight ready replicas and can request sixteen. We therefore use the rerun of the original dual policy under the larger ceiling when comparing it with the revision. That comparison measures the combined effect of the revised profile and control rules. The reserve and simulation ablations address individual rules under their own conditions.
 
-\textbf{Interpreting the HPA comparison.} The primary HPA floor is one and the guarded floor is eight. In the exploratory follow-up, both had a floor of eight and met the SLO in all nine matched cases. HPA averaged 17.09 desired pod-minutes and guarded control averaged 28.07. Those workloads show no observed SLO gain to justify the extra allocation. The follow-up used three seeds per workload and was designed after early primary outcomes, so a prospective matched study with startup-delay variation remains necessary.
+\textbf{Interpreting the HPA comparison.} The primary HPA floor is one and the guarded floor is eight. In the exploratory follow-up, both had a floor of eight and met the SLO in all nine matched cases. HPA averaged 17.09 desired pod-minutes and guarded control averaged 28.07. Those workloads show no observed SLO gain to justify the extra allocation. The follow-up used three seeds per workload and was designed after early primary outcomes, so we evaluated startup delay in a separate, prospectively specified cohort.
 
 \textbf{Role of the response model.} The sizing equation uses the capacity threshold. The isotonic model estimates tail latency at the proposed count for diagnostics. In the eighteen validation blocks, we measured the CPU cost in the block where we recorded latency. The 94.04-ms effective-P99 mean absolute error therefore describes conditional response estimation. To test counterfactual decisions, we would also need evidence about the latency reached at alternative replica counts when CPU cost must be estimated before acting.
 
@@ -400,12 +420,12 @@ The 1000 rollouts supplement the preserved 350-rollout pilot. In Table~\ref{tab:
 
 \textbf{Transfer to other deployments.} The live results cover one CPU-bound endpoint on a local single-host K3s deployment under WSL2. The workload suite does not test multiple nodes or network-dependent services. Desired pod-minutes measure requested capacity within the trial. The archive lacks systematic measurements of CPU throttling, node utilization and memory pressure across policies, so the allocation comparison cannot establish infrastructure efficiency. The simulator abstracts routing and throttling and the reported ablations show no compliance gain from the horizon or emergency rule at the displayed precision.
 
-The clearest remaining test is a live comparison across replica floors and startup delays, with the same initial conditions for both policies. That would show whether the extra capacity requested by the controller pays off when pods take longer to become ready.
+Under sustained load the extra allocation bought faster observed recovery, but neither policy met the trial SLO. Testing additional reserve levels and independent capacity profiles would help identify where that trade-off changes.
 
 \section{Conclusion}
 With causal alignment, training-only scaling and gap filtering, the Prophet--LSTM hybrid beat persistence on NASA and trailed it on WorldCup. The live controller used a different predictor, based on recent request counts, and sized replicas from a profile of the CPU-bound service.
 
-Across 75 primary trials and 120275 requests, the capacity-calibrated revision met the strict request objective in all fifteen workload--seed cells, compared with none for the original dual policy. It used 27.99 mean desired pod-minutes, below the 34.18 of fixed sixteen-replica capacity. In the eighteen-trial follow-up, HPA with a minimum of eight replicas met the objective in every cell and used fewer pod-minutes than the revision. The response checks describe this service at measured CPU costs, and the 1,000 simulation rollouts document stress behaviour under a separate queueing model. On the tested cluster, the revision fixed failures of the original controller. Whether it offers a benefit over native HPA at the same reserve remains open.
+Across 75 primary trials and 120275 requests, the capacity-calibrated revision met the strict request objective in all fifteen workload--seed cells, compared with none for the original dual policy. It used 27.99 mean desired pod-minutes, below the 34.18 of fixed sixteen-replica capacity. In the eighteen-trial follow-up, HPA with a minimum of eight replicas met the objective in every cell and used fewer pod-minutes than the revision. The response checks describe this service at measured CPU costs, and the 1,000 simulation rollouts document stress behaviour under a separate queueing model. On the tested cluster, the revision fixed failures of the original controller. In the startup-delay campaign, guarded control recovered faster under sustained load, while neither policy met the full-trial SLO. HPA met the SLO at lower allocation under abrupt load.
 
 \appendix
 \section{Reproducibility}
@@ -413,13 +433,17 @@ The public artifact contains the forecasting source snapshot and inputs, saved p
 
 From \texttt{revision-20261114/}, \texttt{analyze.py} recomputes primary request counts, HTTP failures, latency statistics and timing checks. \texttt{analyze\_followup.py} audits the separate reserve-matched cohort. \texttt{verify\_simulation.py} checks shared generated inputs and replays two selected rollouts. Its saved verification also checks the simulation serialization repair against the original script hash. These commands check the archived evidence. To collect new primary observations, run \texttt{experiments.py} on a configured cluster.
 
-The review artifact includes \texttt{Review/recompute\_primary\_intervals.ps1}, which reads the archived primary trial scores and regenerates the individual and paired intervals independently of the original analysis output.
+The review artifact includes \path{Review/recompute-primary-intervals.ps1}, which reads the archived primary trial scores and regenerates the individual and paired intervals independently of the original analysis output.
 
 The recorded environment is local K3s under Ubuntu WSL2. Dependency versions, application resources and an image digest are retained in \texttt{environment.json} and the environment notes. Infrastructure paths and the local API proxy must be adapted on another machine. The allocation audit checks the integral of sampled replicas and bounds the final unarchived partial interval; it cannot independently recover that exact terminal clock. The historical \texttt{build\_paper.py} generates an earlier draft and should not overwrite the current manuscript.
 
+The startup-delay evidence archive under \texttt{Review/} includes the frozen and supplemental plans, request traces, and analysis script.
+
 The current article is maintained in one \texttt{main.tex} file. Its sections, references, tables and vector plots are embedded, with older TeX drafts kept in archive folders. The README identifies the current manuscript and distinguishes analysis replay from fresh live execution.
 
+\begingroup
 \begin{thebibliography}{33}
+\setlength{\itemsep}{1pt}\setlength{\baselineskip}{10.5pt}
 \bibitem{guruge} P.~B. Guruge and Y.~H.~P.~P. Priyadarshana, ``Time series forecasting-based Kubernetes autoscaling using Facebook Prophet and Long Short-Term Memory,'' \emph{Frontiers in Computer Science}, vol.~7, article~1509165, 2025. \url{https://doi.org/10.3389/fcomp.2025.1509165}.
 \bibitem{prophet} S.~J. Taylor and B.~Letham, ``Forecasting at Scale,'' \emph{The American Statistician}, 72(1), pp.~37--45, 2018. \url{https://doi.org/10.1080/00031305.2017.1380080}.
 \bibitem{lstm} S.~Hochreiter and J.~Schmidhuber, ``Long Short-Term Memory,'' \emph{Neural Computation}, 9(8), pp.~1735--1780, 1997. \url{https://doi.org/10.1162/neco.1997.9.8.1735}.
@@ -454,4 +478,5 @@ The current article is maintained in one \texttt{main.tex} file. Its sections, r
 \bibitem{j28} S.R.~Jeremiah, A.~El Azzaoui, N.N.~Xiong, J.H.~Park, ``A comprehensive survey of digital twins: Applications, technologies and security challenges,'' \emph{Journal of Systems Architecture}, vol.~151, pp.~103120, 2024. \url{https://doi.org/10.1016/j.sysarc.2024.103120}.
 \bibitem{j29} F.~Agullo, A.~Gutierrez-Torre, J.~Torres, J.L.~Berral, ``Enhancing the output of time series forecasting algorithms for cloud resource provisioning,'' \emph{Future Generation Computer Systems}, vol.~170, pp.~107833, 2025. \url{https://doi.org/10.1016/j.future.2025.107833}.
 \end{thebibliography}
+\endgroup
 \end{document}
