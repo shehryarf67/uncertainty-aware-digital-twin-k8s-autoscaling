@@ -15,12 +15,12 @@
   "displayed_ablation_equality_verified": true,
   "all_table_cells_equations_plot_coordinates_and_bibliography_preserved": false,
   "citations_resolve": 33,
-  "source_sha256": "bab70db39142fd57ff04436f4437df401fd4d2e2d7ac8c309926db7957c351a1",
-  "pdf_sha256": "b53196d2a01cc251a8cf5d182508f6af9318eeb7c6db6ec2e20b8b0945e16849",
+  "source_sha256": "8457c3e5b08b2899846f23e3e332fb97cd12597bc05b72e2eb1abf9a456d8e82",
+  "pdf_sha256": "e09a33e0295701646339011555eb017c9182e6a348bbafe4bf584fa5293c0321",
   "pages": 10,
   "overleaf_compile_errors": 0,
   "overleaf_compile_warnings": 0,
-  "scope": "Reviewer revision with additional matched live startup-delay trials",
+  "scope": "Reviewer revision and final figure and table sweep",
   "matched_startup_delay": {
     "valid_trials": 33,
     "valid_requests": 91080,
@@ -28,5 +28,8 @@
     "paired_requests": 86960,
     "invalid_attempts": 2,
     "archive": "Review/startup-delay-evidence.zip"
-  }
+  },
+  "final_figure_count": 2,
+  "final_table_count": 6,
+  "all_visuals_referenced": true
 }

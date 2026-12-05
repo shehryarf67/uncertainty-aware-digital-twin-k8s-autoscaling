@@ -1,5 +1,5 @@
     \documentclass[10pt,twocolumn,a4paper]{article}
-\usepackage[left=18mm,right=18mm,top=15mm,bottom=15mm,columnsep=6mm]{geometry}
+\usepackage[left=18mm,right=18mm,top=18mm,bottom=18mm,columnsep=6mm]{geometry}
 \usepackage{amsmath,amssymb,booktabs,microtype,graphicx,tikz,pgfplots}
 \usepackage[hidelinks,hyperfootnotes=false]{hyperref}
 \usepackage{xurl,placeins}
@@ -77,7 +77,7 @@ WorldCup & 0.003358 & 0.00337950 & 0.00388174\\
 \end{table}
 
 
-On common NASA targets, faithful mean RMSE is 8.01251. The causal hybrid has RMSE 14.2902, below persistence at 16.3871. On WorldCup the raw-count comparison reverses: 890.5685 for the causal hybrid and 762.7463 for persistence. A hybrid that helps on one trace can therefore add forecasting error on another. The correction changes alignment, scaling and gap handling together. The trace study cannot attribute the error change to a single correction or establish a benefit for the live controller.
+Table~\ref{tab:baseline} summarizes the forecasting comparison. On common NASA targets, faithful mean RMSE is 8.01251. The causal hybrid has RMSE 14.2902, below persistence at 16.3871. On WorldCup the raw-count comparison reverses: 890.5685 for the causal hybrid and 762.7463 for persistence. A hybrid that helps on one trace can therefore add forecasting error on another. The correction changes alignment, scaling and gap handling together. The trace study cannot attribute the error change to a single correction or establish a benefit for the live controller.
 
 \section{Initial Controller Diagnosis}
 An earlier integration check connected the authors' Java 21/Spring Boot 3.4.2 application and forecasting scaler to KEDA 2.18, Prometheus 2.55.1 and local K3s. Scaler logic was preserved while compatible gRPC bindings were regenerated. Stable, increasing, spike and decreasing scenarios produced 6,870 measured requests per controller in scheduling-validated runs. Forecast KEDA and CPU HPA had zero HTTP failures and zero observations above 500 ms. Forecast scaling held three replicas; HPA moved from one to three. Sampled allocation was 23.286 versus 13.778 pod-minutes. The integration test confirmed that the scaler could issue decisions through KEDA and that the application served the offered traffic. Since both policies stayed within the latency threshold, it supplied little evidence about how either policy would behave near overload.
@@ -192,7 +192,7 @@ In the primary comparison, HPA can fall to one replica and guarded control keeps
 
 
 \begin{table*}[t]\centering\small\setlength{\tabcolsep}{3pt}
-\caption{Each cycle spans eight seconds. Batch workloads offer traffic for five seconds and pause for three; continuous traffic uses all eight. Work multipliers rise to 1.8 in cycles 13--16 of the previous batch, to 1.6 in cycles 11--13 of abrupt batch, and to 1.6 in cycles 11--16 of continuous traffic. Other cycles use unit work.}\label{tab:workloads}
+\caption{Primary workload schedules. Each cycle spans eight seconds. Batch workloads offer traffic for five seconds and pause for three; continuous traffic uses all eight. Work multipliers rise to 1.8 in cycles 13--16 of the previous batch, to 1.6 in cycles 11--13 of abrupt batch, and to 1.6 in cycles 11--16 of continuous traffic. Other cycles use unit work.}\label{tab:workloads}
 \savebox{\databox}{%
 \begin{tabular}{lrrl}\toprule
 Workload & Active s/cycle & Requests/trial & Rate sequence (requests/s)\\\midrule
@@ -230,55 +230,14 @@ We assess the SLO per trial and average violation rates, trial P99s and desired 
 \subsection{Preserved Forecasting Evidence}
 
 
-\begin{table}[t]\centering\small\setlength{\tabcolsep}{3pt}
-\caption{Held-out historical demand upper-bound coverage (\%), nominal 90\%. This analysis uses a new calibration prefix of saved test predictions and does not change predictor weights.}\label{tab:historical}
-\savebox{\databox}{%
-\begin{tabular}{lrrr}\toprule
-Trace & Point & Static & Adaptive\\\midrule
-NASA & 57.52 & 89.74 & 90.02\\
-WorldCup & 78.87 & 96.87 & 90.33\\
-\bottomrule\end{tabular}
-}
-\ifdim\wd\databox>\columnwidth\relax\resizebox{\columnwidth}{!}{\usebox{\databox}}\else\usebox{\databox}\fi
-\end{table}
-
-Table~\ref{tab:historical} evaluates demand upper bounds, not latency. Adaptive coverage is 90.02\% for NASA and 90.33\% for WorldCup against a nominal 90\%. The WorldCup static bound covers 96.87\%, indicating a more conservative bound on this suffix. These corrections leave the saved point forecasts unchanged, so they do not improve point RMSE or establish request-level compliance.
+At a nominal 90\%, the historical adaptive demand bounds covered 90.02\% of NASA and 90.33\% of WorldCup targets. Static coverage was 89.74\% and 96.87\%, respectively; point coverage was 57.52\% and 78.87\%. These corrections leave the saved point forecasts unchanged, so they do not improve point RMSE or establish request-level compliance.
 
 Separately, in the 15 primary guarded Kubernetes trials, the live upper bound covered 150 of 195 matured forecasts (76.9\%): 50/65 in previous batch, 55/65 in abrupt batch, and 45/65 in continuous traffic. A forecast is covered when its bound reaches the largest observed request rate over its horizon. The SLO instead counts HTTP-200 responses within 500 ms. Guarded control met that SLO in all 15 trials despite misses in forecast coverage.
 \subsection{Development Capacity Checks}
 
-\begin{table*}[t]\centering\small\setlength{\tabcolsep}{3pt}
-\caption{Fixed-capacity development profile, one block per condition. Offered load lasts fifteen seconds at sixteen replicas and five seconds at the other sizes.}\label{tab:capacity}
-\savebox{\databox}{%
-\begin{tabular}{lrrrr}\toprule
-Replicas & 45 RPS bad \% & P99 ms & 30 RPS, 1.8 work bad \% & P99 ms\\\midrule
-4 & 66.67 & 1672.96 & 82.67 & 2125.10\\
-6 & 13.33 & 1573.10 & 18.67 & 1107.37\\
-8 & 0.00 & 418.88 & 18.67 & 1114.10\\
-12 & 0.00 & 195.61 & 0.67 & 456.99\\
-16 & 0.00 & 182.59 & 0.00 & 405.60\\
-\bottomrule\end{tabular}
-}
-\ifdim\wd\databox>\textwidth\relax\resizebox{\textwidth}{!}{\usebox{\databox}}\else\usebox{\databox}\fi
-\end{table*}
+Applying Equation~\ref{eq:capacity} to the development profile gives 170.12 CPU-ms/s per ready replica. With six replicas, violations reached 13.33\% at 45 requests/s and 18.67\% at 30 requests/s with 1.8 times the work per request. Both exceeded the 1\% limit. We therefore evaluate policies under a shared sixteen-replica ceiling and use the new original-policy runs for comparison.
 
-Applying Equation~\ref{eq:capacity} to the development profile gives 170.12 CPU-ms/s per ready replica. Table~\ref{tab:capacity} shows why six replicas were a weak capacity setting for this host: the peak-rate and higher-work blocks both exceeded the allowed violation fraction. We therefore evaluate policies under a shared sixteen-replica ceiling and use the new original-policy runs for comparison.
-
-\begin{table}[t]\centering\small\setlength{\tabcolsep}{3pt}
-\caption{Response-model checks on eighteen additional combinations of load, work and replica count. CPU cost comes from measurements in each block.}\label{tab:fidelity}
-\savebox{\databox}{%
-\begin{tabular}{lr}\toprule
-Conditional response check & Observed\\\midrule
-Effective-P99 MAE (ms) & 94.04\\
-Median absolute error (ms) & 88.45\\
-SLO-compliant fixed-load blocks & 18/18\\
-False-safe envelope cases & 0/17\\
-\bottomrule\end{tabular}
-}
-\ifdim\wd\databox>\columnwidth\relax\resizebox{\columnwidth}{!}{\usebox{\databox}}\else\usebox{\databox}\fi
-\end{table}
-
-The validation set contains 2160 requests across eighteen new conditions. All eighteen blocks met the request objective. Seventeen were screened as safe by the capacity envelope, and none of those seventeen failed. The effective-P99 MAE of 94.04 ms nevertheless shows that the response curve is not an exact latency model. CPU cost is measured within each block, and only one short block is available per condition.
+The validation set contains 2160 requests across eighteen new conditions. All eighteen blocks met the request objective. Seventeen were screened as safe by the capacity envelope, and none of those seventeen failed. The effective-P99 mean absolute error of 94.04 ms (median absolute error 88.45 ms) nevertheless shows that the response curve is not an exact latency model. CPU cost is measured within each block, and only one short block is available per condition.
 
 \subsection{Repeated Live SLO Outcomes}
 
@@ -307,7 +266,7 @@ Continuous & Fixed sixteen & 5/5 & 0.00 & [0.00, 0.00] & 112.40 & 34.18\\
 \ifdim\wd\databox>\textwidth\relax\resizebox{\textwidth}{!}{\usebox{\databox}}\else\usebox{\databox}\fi
 \end{table*}
 
-The 75 valid trials account for 120275 requests. The one excluded attempt was CPU HPA on continuous traffic at seed 707. Its maximum dispatch delay was about 935 ms, above the 500-ms cutoff. We retained that attempt and used the protocol-valid retry. Guarded control, the reserve ablation and fixed sixteen replicas each met the SLO in all fifteen workload--seed cells. The original dual policy met it in none and CPU HPA in one. The guarded and original dual policies averaged 0.00\% and 19.82\% violations. Each trial has equal weight in those means. The continuous runs contain 2096 requests each and the batch runs contain 1400 or 1315 (Table~\ref{tab:live}).
+Figure~\ref{fig:trajectory} illustrates the gap between requested and ready replicas in a primary run. The 75 valid trials account for 120275 requests. The one excluded attempt was CPU HPA on continuous traffic at seed 707. Its maximum dispatch delay was about 935 ms, above the 500-ms cutoff. We retained that attempt and used the protocol-valid retry. Guarded control, the reserve ablation and fixed sixteen replicas each met the SLO in all fifteen workload--seed cells. The original dual policy met it in none and CPU HPA in one. The guarded and original dual policies averaged 0.00\% and 19.82\% violations. Each trial has equal weight in those means. The continuous runs contain 2096 requests each and the batch runs contain 1400 or 1315 (Table~\ref{tab:live}).
 
 \begin{figure*}[t]\centering\begin{tikzpicture}\begin{axis}[width=.97\textwidth,height=5cm,xlabel={Elapsed seconds},ylabel={Replicas},xmin=0,xmax=131,ymin=0,ymax=17,ytick={0,4,8,12,16},legend style={at={(.5,1.04)},anchor=south,legend columns=4,font=\footnotesize},tick label style={font=\footnotesize},label style={font=\small}]
 \addplot[const plot,no marks,black,thick] coordinates {(0.000,8) (1.001,8) (2.002,8) (3.004,8) (4.004,8) (5.005,8) (6.007,8) (7.009,8) (8.010,8) (9.011,8) (10.011,8) (11.012,8) (12.013,8) (13.014,8) (14.015,8) (15.017,8) (16.017,8) (17.018,8) (18.019,8) (19.021,8) (20.021,8) (21.023,8) (22.025,8) (23.027,8) (24.027,8) (25.028,8) (26.029,8) (27.030,8) (28.032,8) (29.033,8) (30.036,8) (31.037,8) (32.066,8) (33.066,8) (34.067,8) (35.068,8) (36.069,8) (37.070,8) (38.071,8) (39.074,8) (40.089,8) (41.089,8) (42.090,8) (43.090,8) (44.091,8) (45.092,8) (46.093,8) (47.095,8) (48.283,11) (49.284,11) (50.287,11) (51.287,11) (52.288,11) (53.290,11) (54.292,11) (55.294,11) (56.306,16) (57.307,16) (58.308,16) (59.310,16) (60.312,16) (61.313,16) (62.316,16) (63.317,16) (64.318,16) (65.319,16) (66.320,16) (67.320,16) (68.321,16) (69.323,16) (70.325,16) (71.327,16) (72.328,16) (73.330,16) (74.331,16) (75.331,16) (76.332,16) (77.333,16) (78.336,16) (79.337,16) (80.338,16) (81.340,16) (82.340,16) (83.341,16) (84.342,16) (85.343,16) (86.345,16) (87.347,16) (88.349,16) (89.351,16) (90.352,16) (91.353,16) (92.353,16) (93.354,16) (94.356,16) (95.358,16) (96.358,16) (97.359,16) (98.360,16) (99.361,16) (100.363,16) (101.365,16) (102.367,16) (103.369,16) (104.370,16) (105.370,16) (106.372,16) (107.372,16) (108.373,16) (109.374,16) (110.376,16) (111.379,16) (112.380,16) (113.381,16) (114.382,16) (115.383,16) (116.384,16) (117.385,16) (118.386,16) (119.388,16) (120.388,16) (121.389,16) (122.390,16) (123.390,16) (124.392,16) (125.393,16) (126.394,16) (127.396,16)};
@@ -318,7 +277,7 @@ The 75 valid trials account for 120275 requests. The one excluded attempt was CP
 \addlegendentry{Original dual}
 \addplot[const plot,no marks,black,dashdotted] coordinates {(0.000,8) (1.001,8) (2.001,8) (3.002,8) (4.003,8) (5.004,8) (6.006,8) (7.007,8) (8.007,8) (9.008,8) (10.009,8) (11.010,8) (12.010,8) (13.011,8) (14.013,8) (15.015,8) (16.015,8) (17.017,8) (18.018,8) (19.018,8) (20.019,8) (21.021,8) (22.023,8) (23.026,8) (24.027,8) (25.027,8) (26.028,8) (27.029,8) (28.032,8) (29.032,8) (30.033,8) (31.035,8) (32.036,8) (33.038,8) (34.038,8) (35.039,8) (36.040,8) (37.041,8) (38.043,8) (39.044,8) (40.045,8) (41.046,8) (42.047,8) (43.048,8) (44.048,8) (45.049,1) (46.052,1) (47.055,1) (48.055,1) (49.056,1) (50.059,1) (51.059,1) (52.060,1) (53.061,1) (54.062,1) (55.063,1) (56.104,1) (57.105,1) (58.106,1) (59.106,1) (60.107,1) (61.108,1) (62.109,1) (63.110,1) (64.112,1) (65.113,1) (66.113,1) (67.117,1) (68.119,1) (69.120,1) (70.121,1) (71.123,1) (72.124,1) (73.125,1) (74.125,1) (75.128,2) (76.128,2) (77.129,2) (78.130,2) (79.131,2) (80.132,2) (81.132,2) (82.134,2) (83.135,2) (84.136,2) (85.137,2) (86.138,2) (87.140,2) (88.141,2) (89.143,2) (90.144,2) (91.144,2) (92.145,2) (93.146,2) (94.147,2) (95.150,2) (96.155,2) (97.156,2) (98.156,2) (99.158,2) (100.159,2) (101.160,2) (102.161,2) (103.163,2) (104.163,2) (105.164,3) (106.165,3) (107.166,3) (108.167,3) (109.168,3) (110.169,3) (111.170,3) (112.172,3) (113.173,3) (114.174,3) (115.175,3) (116.176,3) (117.178,3) (118.180,3) (119.181,3) (120.183,3) (121.184,3) (122.184,3) (123.185,3) (124.186,3) (125.188,3) (126.190,3) (127.192,3)};
 \addlegendentry{CPU HPA}
-\end{axis}\end{tikzpicture}\caption{Independent one-second replica observations from the predeclared first seed and previously used batch pattern. Desired capacity and ready capacity differ during actuation. All five repetitions enter the results; this trajectory is not selected for best SLO performance.}\label{fig:trajectory}\end{figure*}
+\end{axis}\end{tikzpicture}\caption{Desired and ready replicas during the previous-batch workload at seed 404. The guarded curves show how new capacity becomes ready after scale-up; the original dual and HPA curves show desired counts.}\label{fig:trajectory}\end{figure*}
 
 \subsection{Allocation and Paired Comparisons}
 
@@ -341,24 +300,11 @@ Continuous & Fixed sixteen & 0.00 & [0.00, 0.00] & -16.06\\
 \ifdim\wd\databox>\textwidth\relax\resizebox{\textwidth}{!}{\usebox{\databox}}\else\usebox{\databox}\fi
 \end{table*}
 
-Mean desired allocation is 27.99 pod-minutes for guarded control, 22.90 for the original dual policy and 34.18 for fixed sixteen. Guarded allocation is 18.09\% below fixed sixteen on this trial measure, but exceeds that of the original dual policy, which frequently missed the objective. Thus the lower violation rate has a resource cost relative to that comparator. These figures cover the measured intervals; they exclude setup, warm-up and the cost of keeping reserves idle outside a trial.
+Table~\ref{tab:paired} reports the paired differences against each reference policy. Mean desired allocation is 27.99 pod-minutes for guarded control, 22.90 for the original dual policy and 34.18 for fixed sixteen. Guarded allocation is 18.09\% below fixed sixteen on this trial measure, but exceeds that of the original dual policy, which frequently missed the objective. Thus the lower violation rate has a resource cost relative to that comparator. These figures cover the measured intervals; they exclude setup, warm-up and the cost of keeping reserves idle outside a trial.
 
 \subsection{Reserve-Matched Native HPA}
 
-\begin{table*}[t]\centering\small\setlength{\tabcolsep}{3pt}
-\caption{Separate exploratory cohort with both adaptive policies initialized at eight and constrained to the same minimum eight and maximum sixteen. Three fresh paired repeats per workload; the frozen primary cohort is unchanged.}\label{tab:reserve_hpa}
-\savebox{\databox}{%
-\begin{tabular}{lrrrrrr}\toprule
-Workload & Guarded met & HPA-eight met & Guarded bad \% & HPA-eight bad \% & Guarded pod-min & HPA-eight pod-min\\\midrule
-Previous batch & 3/3 & 3/3 & 0.00 & 0.00 & 26.24 & 17.09\\
-Abrupt batch & 3/3 & 3/3 & 0.00 & 0.00 & 28.83 & 17.08\\
-Continuous & 3/3 & 3/3 & 0.00 & 0.00 & 29.15 & 17.09\\
-\bottomrule\end{tabular}
-}
-\ifdim\wd\databox>\textwidth\relax\resizebox{\textwidth}{!}{\usebox{\databox}}\else\usebox{\databox}\fi
-\end{table*}
-
-Both policies met the SLO in all nine matched cells, with zero violations across 28,866 requests. Guarded control averaged 28.07 desired pod-minutes and HPA averaged 17.09. The allocation difference favoured HPA in each workload (Table~\ref{tab:reserve_hpa}). The higher minimum was sufficient for HPA in the follow-up. Because this cohort used different seeds, it provides a matched comparison under the higher minimum and leaves the effect of changing the minimum within the primary cohort unmeasured.
+Both policies met the SLO in all nine matched cells, with zero violations across 28,866 requests. Guarded control averaged 28.07 desired pod-minutes and HPA averaged 17.09. The allocation difference favoured HPA in each workload. The higher minimum was sufficient for HPA in the follow-up. Because this cohort used different seeds, it provides a matched comparison under the higher minimum and leaves the effect of changing the minimum within the primary cohort unmeasured.
 
 \subsection{Matched Startup-Delay Results}
 \begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{2.5pt}
@@ -371,22 +317,9 @@ Delay & Load & SLO trials & Violations (\%) & Allocation\\\midrule
 24 s & Sustained & 0/4 / 0/4 & 5.29 / 5.70 & 29.25 / 24.94\\
 \bottomrule\end{tabular}
 \end{table}
-Under abrupt load both policies met the SLO at both delays, with HPA using about 41\% fewer desired pod-minutes. Under sustained load neither met the full-trial SLO. Median recovery for guarded control and HPA was 28 versus 56 s at 5 s startup and 40 versus 56 s at 24 s startup. Guarded-minus-HPA violation differences were $-2.95$ and $-0.42$ percentage points, with descriptive paired bootstrap intervals $[-7.20,1.30]$ and $[-2.00,1.15]$. Among the three seeds shared across both delays, sustained-load violations rose from 5.17\% to 5.77\% for guarded control and 6.07\% to 6.93\% for HPA. The different seed sets and the change in log storage limit comparisons of the raw delay averages.
+Table~\ref{tab:startup} summarizes the matched results at both startup delays. Under abrupt load both policies met the SLO at both delays, with HPA using about 41\% fewer desired pod-minutes. Under sustained load neither met the full-trial SLO. Median recovery for guarded control and HPA was 28 versus 56 s at 5 s startup and 40 versus 56 s at 24 s startup. Guarded-minus-HPA violation differences were $-2.95$ and $-0.42$ percentage points, with descriptive paired bootstrap intervals $[-7.20,1.30]$ and $[-2.00,1.15]$. Among the three seeds shared across both delays, sustained-load violations rose from 5.17\% to 5.77\% for guarded control and 6.07\% to 6.93\% for HPA. The different seed sets and the change in log storage limit comparisons of the raw delay averages.
 
 \subsection{Ablation and Stress Sensitivity}
-
-\begin{table}[t]\centering\small\setlength{\tabcolsep}{3pt}
-\caption{Live reserve ablation: guarded minus otherwise identical policy without the eight-replica floor. Both begin with eight ready replicas.}\label{tab:ablation}
-\savebox{\databox}{%
-\begin{tabular}{lrrr}\toprule
-Workload & $\Delta$ bad pp & 95\% interval & $\Delta$ cost \%\\\midrule
-Previous batch & 0.00 & [0.00, 0.00] & 2.53\\
-Abrupt batch & -0.11 & [-0.18, -0.03] & 1.24\\
-Continuous & -0.01 & [-0.03, 0.00] & -0.90\\
-\bottomrule\end{tabular}
-}
-\ifdim\wd\databox>\columnwidth\relax\resizebox{\columnwidth}{!}{\usebox{\databox}}\else\usebox{\databox}\fi
-\end{table}
 
 Removing the eight-replica floor did not cause any trial to fail the 99\% objective. It did produce small nonzero violation fractions in the abrupt and continuous workloads. The guarded floor reduced the abrupt-workload mean by 0.11 percentage points at a 1.24\% allocation increase. For continuous traffic, guarded allocation was 0.90\% lower in the recorded runs, so these data do not support a uniform cost penalty or benefit from the floor.
 
@@ -437,13 +370,13 @@ The review artifact includes \path{Review/recompute-primary-intervals.ps1}, whic
 
 The recorded environment is local K3s under Ubuntu WSL2. Dependency versions, application resources and an image digest are retained in \texttt{environment.json} and the environment notes. Infrastructure paths and the local API proxy must be adapted on another machine. The allocation audit checks the integral of sampled replicas and bounds the final unarchived partial interval; it cannot independently recover that exact terminal clock. The historical \texttt{build\_paper.py} generates an earlier draft and should not overwrite the current manuscript.
 
-The startup-delay evidence archive under \texttt{Review/} includes the frozen and supplemental plans, request traces, and analysis script.
+Run \texttt{python analyze\_trials.py} after extracting \path{Review/startup-delay-evidence.zip} to reproduce the startup-delay comparisons. The repository retains the full historical coverage, capacity profiles, validation checks, exploratory HPA results and reserve-ablation statistics.
 
 The current article is maintained in one \texttt{main.tex} file. Its sections, references, tables and vector plots are embedded, with older TeX drafts kept in archive folders. The README identifies the current manuscript and distinguishes analysis replay from fresh live execution.
 
 \begingroup
 \begin{thebibliography}{33}
-\setlength{\itemsep}{1pt}\setlength{\baselineskip}{10.5pt}
+
 \bibitem{guruge} P.~B. Guruge and Y.~H.~P.~P. Priyadarshana, ``Time series forecasting-based Kubernetes autoscaling using Facebook Prophet and Long Short-Term Memory,'' \emph{Frontiers in Computer Science}, vol.~7, article~1509165, 2025. \url{https://doi.org/10.3389/fcomp.2025.1509165}.
 \bibitem{prophet} S.~J. Taylor and B.~Letham, ``Forecasting at Scale,'' \emph{The American Statistician}, 72(1), pp.~37--45, 2018. \url{https://doi.org/10.1080/00031305.2017.1380080}.
 \bibitem{lstm} S.~Hochreiter and J.~Schmidhuber, ``Long Short-Term Memory,'' \emph{Neural Computation}, 9(8), pp.~1735--1780, 1997. \url{https://doi.org/10.1162/neco.1997.9.8.1735}.
