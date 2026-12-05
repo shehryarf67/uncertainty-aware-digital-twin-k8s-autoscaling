@@ -1,6 +1,6 @@
     \documentclass[10pt,twocolumn,a4paper]{article}
 \usepackage[left=18mm,right=18mm,top=18mm,bottom=18mm,columnsep=6mm]{geometry}
-\usepackage{amsmath,amssymb,booktabs,microtype,graphicx,tikz,pgfplots}
+\usepackage{amsmath,amssymb,booktabs,array,microtype,graphicx,tikz,pgfplots}
 \usepackage[hidelinks,hyperfootnotes=false]{hyperref}
 \usepackage{xurl,placeins}
 \pgfplotsset{compat=1.18}
@@ -27,7 +27,7 @@ Muhammad Islam is with the College of Science and Engineering, James Cook Univer
 \noindent\textbf{Abstract.}\quad
 We evaluate a capacity-calibrated Kubernetes autoscaler that sizes deployments from observed demand, recent CPU cost, and a measured work threshold per ready replica. Deployment logs showed that the pilot's latency-error margin alone could exceed the SLO threshold, leaving no feasible replica count. Fixed deployments also ran short of capacity during peak load. The revised controller keeps spare replicas ready and delays scale-down after pressure. A separate Prophet--LSTM reproduction evaluates historical forecasts. The live controller uses a short-horizon rule based on recent request counts.
 
-On a local K3s cluster, 75 primary trials produced 120275 measured requests. The revised controller met the objective of at least 99\% HTTP-200 responses within 500 ms in all 15 workload--seed cells; the original dual policy met it in none and CPU HPA in one. Mean trial violation rates were 0.00\%, 19.82\% and 31.65\%, respectively. Mean desired allocation was 27.99 pod-minutes for the revision and 34.18 for fixed sixteen-replica capacity. However, eighteen additional trials with the same minimum of eight replicas showed that native HPA also met the objective in all nine cells, using 17.09 mean pod-minutes against 28.07 for the revision. We also checked response predictions in eighteen live validation blocks and tested controller variants in 1,000 simulation rollouts. The live comparison supports the changes to our initial controller and leaves any advantage over HPA with the same reserve unproven. Code and experimental artifacts are available at \href{https://github.com/shehryarf67/uncertainty-aware-digital-twin-k8s-autoscaling}{the GitHub repository}.
+On a local K3s cluster, 75 primary trials produced 120275 measured requests. The revised controller met the objective of at least 99\% HTTP-200 responses within 500 ms in \textbf{15 of 15 workload--seed cells}. The original dual policy met it in \textbf{0 of 15} and CPU HPA in \textbf{1 of 15}. Mean trial violation rates were 0.00\%, 19.82\% and 31.65\%, respectively. Mean desired allocation was 27.99 pod-minutes for the revision and 34.18 for fixed sixteen-replica capacity. However, eighteen additional trials with the same minimum of eight replicas showed that native HPA also met the objective in all nine cells, using \textbf{17.09 versus 28.07 mean desired pod-minutes} for the revision. We also checked response predictions in eighteen live validation blocks and tested controller variants in 1,000 simulation rollouts. The live comparison supports the changes to our initial controller and leaves any advantage over HPA with the same reserve unproven. Code and experimental artifacts are available at \href{https://github.com/shehryarf67/uncertainty-aware-digital-twin-k8s-autoscaling}{the GitHub repository}.
 
 \par
 
@@ -53,6 +53,31 @@ Predictive container methods include bidirectional LSTM and attention-based GRU 
 Adaptive containers, bio-inspired control, online VM scaling, multi-resource prediction and dynamic-workload scaling address other parts of resource management \cite{j07,j10,j11,j14,j17}. Work on allocation transitions and formal verification further distinguishes making a scaling recommendation from executing or verifying it \cite{j12,j27}. Here we measure actual request outcomes and sample desired and ready replicas separately to examine the consequences of execution delay.
 
 Digital-twin models describe ongoing synchronization of a system with its virtual representation \cite{j19,j28}. The fitted curve here is a conditional response map from CPU work per replica to tail latency. The contribution is an evaluation of how an empirical work threshold and ready reserves interact with actuation delay and HPA configuration. Conformal multi-step forecasting studies formal interval constructions \cite{j20,j21}. The live demand rule is evaluated separately from the historical bounds.
+
+
+Table~\ref{tab:related} compares seven Kubernetes autoscaling studies with the present work. The main differences lie in what each controller changes and how it is evaluated. Our matched trials hold the replica floor and starting reserve constant to assess how much of the initial SLO difference persists.
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.16}
+\caption{Comparison of Kubernetes autoscaling methods and their reported evaluations. The studies use different workloads and performance measures, which preclude a direct numerical ranking.}
+\label{tab:related}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.24\textwidth}>{\raggedright\arraybackslash}p{.33\textwidth}>{\raggedright\arraybackslash}p{.38\textwidth}@{}}
+\toprule
+Study & Scaling mechanism & Evaluation focus\\
+\midrule
+Nguyen et al.\ (2020) \cite{j01} & Native HPA with resource metrics or Prometheus custom metrics & Kubernetes experiments on how metric choice affects scaling behaviour\\
+Dang-Quang and Yoo (2021) \cite{j18} & Bidirectional LSTM for HTTP demand, with cooldown and gradual removal & Two workloads; forecast accuracy, provisioning accuracy and scaling speed\\
+Dogani et al.\ (2022) \cite{j05} & Attention-based GRU predicts resource use over a cooldown-aware horizon & Forecast error, scaling actions and under-provisioning versus HPA and other policies\\
+Mondal et al.\ (2023) \cite{j03} & GRU with a stability window deployed through Custom Pod Autoscaler & Live Kubernetes comparison with native HPA\\
+Augustyn et al.\ (2024) \cite{j02} & Tunes maximum pod counts from smoothed service load profiles & Medical-service case study; estimates node requirements under peak load\\
+Pozdniakova et al.\ (2024) \cite{j04} & Adjusts the CPU HPA target in response to SLO behaviour & WorldCup98 and EDGAR workloads; SLO compliance and replica allocation\\
+Guruge and Priyadarshana (2025) \cite{guruge} & Prophet plus LSTM residual forecasting drives a KEDA scaler & Historical trace forecast accuracy and Kubernetes scaling experiments\\
+\textbf{This work} & Measured CPU-work threshold, short-horizon demand rule and a ready-replica reserve & Live K3s request SLO, desired pod-minutes and recovery with matched reserves and 5/24-s startup delays\\
+\bottomrule
+\end{tabular}
+\end{table*}
 
 \section{Baseline Validation}
 Let $y_t$ be workload, $p_t$ a Prophet estimate and $r_t=y_t-p_t$ its residual. A causal one-minute hybrid predicts
@@ -171,11 +196,9 @@ When a scale-up is issued, the controller stores its time and target. Once the o
 The nominal startup estimate is eight seconds. At each completed observation, the provisional replica requirement is
 \begin{equation}n_t^{\rm req}=\left\lceil\frac{(\widehat\lambda_t+q_t)\bar c_t}{C\beta_t}\right\rceil+2,\label{eq:sizing}\end{equation}
 clipped to the common maximum, with an eight-replica desired reserve initialized with all eight ready. The two additional replicas and reserve are explicit resource costs. The reserve ablation removes only the eight-replica floor; it begins with the same eight ready replicas and retains the other logic.
-
 The factor $\beta_t\in[0.5,1]$ reduces the usable capacity threshold after pressure is observed. If violations exceed 0.5\% or effective P99 exceeds 450 ms, the code multiplies it by 0.85, down to a floor of 0.5. After eight clean observations, it increases by 0.025 per cycle until it reaches one. Crossing either pressure threshold also starts a three-cycle hold at the maximum replica count, including the current cycle. The emergency branch requests that maximum if the hold is active, the violation rate exceeds 1\%, or effective P99 exceeds 500 ms.
 
 Before removing a replica, the code checks two counters. It needs three consecutive recommendations below the current desired count and at least three clean observations. The current deployment must also have as many ready replicas as desired, with cumulative violations at or below 0.5\%. If those checks pass, the controller drops at most one replica at that decision.
-
 The implementation first computes the raw requirement from Equation~\ref{eq:sizing}, clips it to the reserve and ceiling, and applies the pressure and scale-down rules to obtain a target. At that target, it divides upper demand times estimated CPU cost by the target count and evaluates the isotonic curve. The feasibility flag requires work at or below the largest profiled input, predicted P99 at most 500 ms, and the raw requirement within the ceiling. Both diagnostics are logged after target selection. Actual SLO compliance comes from measured requests. Figure~\ref{fig:architecture} shows the calibration inputs and live control loop.
 
 \section{Experimental Design}
@@ -186,23 +209,18 @@ We compare guarded control, the original dual policy, the reserve ablation, CPU 
 
 After warm-up, the harness installs CPU HPA with a 70\% target relative to CPU requests and a range of one to sixteen replicas. It uses zero seconds of scale-up stabilization and 24 seconds of scale-down stabilization. HPA reconciles on its native schedule \cite{j01}. The external controller processes observations every eight seconds. The comparison therefore includes the effects of their different feedback timing.
 
-The primary study uses seeds 404, 505, 606, 707 and 808. Each seed determines the order of the scenarios and policies. We fixed the three sixteen-cycle workloads before final testing (Table~\ref{tab:workloads}). One repeats the pilot batch pattern. The two new patterns introduce abrupt changes and uninterrupted traffic, respectively. Only the load generator sees the future rates and work multipliers.
+The primary study uses seeds 404, 505, 606, 707 and 808. Each seed determines the order of the scenarios and policies. We fixed the three sixteen-cycle workloads before final testing. One repeats the pilot batch pattern. The two new patterns introduce abrupt changes and uninterrupted traffic, respectively. Only the load generator sees the future rates and work multipliers.
 
 In the primary comparison, HPA can fall to one replica and guarded control keeps at least eight. After inspecting early primary outcomes, we specified a separate exploratory comparison that gives both policies the same range of eight to sixteen replicas. Seeds 909, 1010 and 1111 give eighteen trials on the same workloads, with the scenario and policy order shuffled within each seed. We used the frozen guarded controller for these trials.
 
 
-\begin{table*}[t]\centering\small\setlength{\tabcolsep}{3pt}
-\caption{Primary workload schedules. Each cycle spans eight seconds. Batch workloads offer traffic for five seconds and pause for three; continuous traffic uses all eight. Work multipliers rise to 1.8 in cycles 13--16 of the previous batch, to 1.6 in cycles 11--13 of abrupt batch, and to 1.6 in cycles 11--16 of continuous traffic. Other cycles use unit work.}\label{tab:workloads}
-\savebox{\databox}{%
-\begin{tabular}{lrrl}\toprule
-Workload & Active s/cycle & Requests/trial & Rate sequence (requests/s)\\\midrule
-Previous batch & 5 & 1400 & 5, 5, 5, 5, 10, 15, 20, 25, 45, 45, 15, 10, 25, 30, 15, 5\\
-Abrupt batch & 5 & 1315 & 5, 5, 5, 5, 40, 40, 40, 8, 8, 8, 28, 28, 28, 5, 5, 5\\
-Continuous & 8 & 2096 & 6, 6, 9, 15, 22, 32, 40, 18, 8, 5, 25, 30, 18, 8, 15, 5\\
-\bottomrule\end{tabular}
-}
-\ifdim\wd\databox>\textwidth\relax\resizebox{\textwidth}{!}{\usebox{\databox}}\else\usebox{\databox}\fi
-\end{table*}
+Each workload spans sixteen eight-second cycles. Batch workloads send for five seconds and pause for three; continuous traffic sends for all eight. The cycle rates, in requests per second, are as follows.
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item Previous batch (1,400 requests): 5, 5, 5, 5, 10, 15, 20, 25, 45, 45, 15, 10, 25, 30, 15, 5.
+\item Abrupt batch (1,315 requests): 5, 5, 5, 5, 40, 40, 40, 8, 8, 8, 28, 28, 28, 5, 5, 5.
+\item Continuous (2,096 requests): 6, 6, 9, 15, 22, 32, 40, 18, 8, 5, 25, 30, 18, 8, 15, 5.
+\end{itemize}
+Work multipliers are 1.8 in cycles 13--16 for previous batch, 1.6 in cycles 11--13 for abrupt batch and 1.6 in cycles 11--16 for continuous traffic. All other cycles use unit work.
 
 
 The generator uses absolute send deadlines, jittered request slots and no connection reuse. The harness runs traffic generation, replica sampling and control as separate tasks. In the continuous workload, time spent querying or updating the API therefore does not intentionally pause the send schedule. Recorded dispatch delays provide a check on whether the generator kept up. Requests retain send/finish times, HTTP status, latency, CPU and queue information where observed, and dispatch delay. Every scheduled request enters final scoring, including late completions and timeouts. Control feedback at a boundary uses completed outcomes before that boundary and outstanding-response ages, with no future response payloads.
@@ -232,7 +250,7 @@ We assess the SLO per trial and average violation rates, trial P99s and desired 
 
 At a nominal 90\%, the historical adaptive demand bounds covered 90.02\% of NASA and 90.33\% of WorldCup targets. Static coverage was 89.74\% and 96.87\%, respectively; point coverage was 57.52\% and 78.87\%. These corrections leave the saved point forecasts unchanged, so they do not improve point RMSE or establish request-level compliance.
 
-Separately, in the 15 primary guarded Kubernetes trials, the live upper bound covered 150 of 195 matured forecasts (76.9\%): 50/65 in previous batch, 55/65 in abrupt batch, and 45/65 in continuous traffic. A forecast is covered when its bound reaches the largest observed request rate over its horizon. The SLO instead counts HTTP-200 responses within 500 ms. Guarded control met that SLO in all 15 trials despite misses in forecast coverage.
+Separately, in the 15 primary guarded Kubernetes trials, the live upper bound covered \textbf{150 of 195 matured forecasts (76.9\%)}: 50/65 in previous batch, 55/65 in abrupt batch, and 45/65 in continuous traffic. A forecast is covered when its bound reaches the largest observed request rate over its horizon. The SLO instead counts HTTP-200 responses within 500 ms. Guarded control met that SLO in all 15 trials despite misses in forecast coverage.
 \subsection{Development Capacity Checks}
 
 Applying Equation~\ref{eq:capacity} to the development profile gives 170.12 CPU-ms/s per ready replica. With six replicas, violations reached 13.33\% at 45 requests/s and 18.67\% at 30 requests/s with 1.8 times the work per request. Both exceeded the 1\% limit. We therefore evaluate policies under a shared sixteen-replica ceiling and use the new original-policy runs for comparison.
@@ -266,7 +284,7 @@ Continuous & Fixed sixteen & 5/5 & 0.00 & [0.00, 0.00] & 112.40 & 34.18\\
 \ifdim\wd\databox>\textwidth\relax\resizebox{\textwidth}{!}{\usebox{\databox}}\else\usebox{\databox}\fi
 \end{table*}
 
-Figure~\ref{fig:trajectory} illustrates the gap between requested and ready replicas in a primary run. The 75 valid trials account for 120275 requests. The one excluded attempt was CPU HPA on continuous traffic at seed 707. Its maximum dispatch delay was about 935 ms, above the 500-ms cutoff. We retained that attempt and used the protocol-valid retry. Guarded control, the reserve ablation and fixed sixteen replicas each met the SLO in all fifteen workload--seed cells. The original dual policy met it in none and CPU HPA in one. The guarded and original dual policies averaged 0.00\% and 19.82\% violations. Each trial has equal weight in those means. The continuous runs contain 2096 requests each and the batch runs contain 1400 or 1315 (Table~\ref{tab:live}).
+Figure~\ref{fig:trajectory} illustrates the gap between requested and ready replicas in a primary run. The 75 valid trials account for 120275 requests. The one excluded attempt was CPU HPA on continuous traffic at seed 707. Its maximum dispatch delay was about 935 ms, above the 500-ms cutoff. We retained that attempt and used the protocol-valid retry. Guarded control, the reserve ablation and fixed sixteen replicas each met the SLO in \textbf{all fifteen workload--seed cells}. The original dual policy met it in none and CPU HPA in one. The guarded and original dual policies averaged 0.00\% and 19.82\% violations. Each trial has equal weight in those means. The continuous runs contain 2096 requests each and the batch runs contain 1400 or 1315 (Table~\ref{tab:live}).
 
 \begin{figure*}[t]\centering\begin{tikzpicture}\begin{axis}[width=.97\textwidth,height=5cm,xlabel={Elapsed seconds},ylabel={Replicas},xmin=0,xmax=131,ymin=0,ymax=17,ytick={0,4,8,12,16},legend style={at={(.5,1.04)},anchor=south,legend columns=4,font=\footnotesize},tick label style={font=\footnotesize},label style={font=\small}]
 \addplot[const plot,no marks,black,thick] coordinates {(0.000,8) (1.001,8) (2.002,8) (3.004,8) (4.004,8) (5.005,8) (6.007,8) (7.009,8) (8.010,8) (9.011,8) (10.011,8) (11.012,8) (12.013,8) (13.014,8) (14.015,8) (15.017,8) (16.017,8) (17.018,8) (18.019,8) (19.021,8) (20.021,8) (21.023,8) (22.025,8) (23.027,8) (24.027,8) (25.028,8) (26.029,8) (27.030,8) (28.032,8) (29.033,8) (30.036,8) (31.037,8) (32.066,8) (33.066,8) (34.067,8) (35.068,8) (36.069,8) (37.070,8) (38.071,8) (39.074,8) (40.089,8) (41.089,8) (42.090,8) (43.090,8) (44.091,8) (45.092,8) (46.093,8) (47.095,8) (48.283,11) (49.284,11) (50.287,11) (51.287,11) (52.288,11) (53.290,11) (54.292,11) (55.294,11) (56.306,16) (57.307,16) (58.308,16) (59.310,16) (60.312,16) (61.313,16) (62.316,16) (63.317,16) (64.318,16) (65.319,16) (66.320,16) (67.320,16) (68.321,16) (69.323,16) (70.325,16) (71.327,16) (72.328,16) (73.330,16) (74.331,16) (75.331,16) (76.332,16) (77.333,16) (78.336,16) (79.337,16) (80.338,16) (81.340,16) (82.340,16) (83.341,16) (84.342,16) (85.343,16) (86.345,16) (87.347,16) (88.349,16) (89.351,16) (90.352,16) (91.353,16) (92.353,16) (93.354,16) (94.356,16) (95.358,16) (96.358,16) (97.359,16) (98.360,16) (99.361,16) (100.363,16) (101.365,16) (102.367,16) (103.369,16) (104.370,16) (105.370,16) (106.372,16) (107.372,16) (108.373,16) (109.374,16) (110.376,16) (111.379,16) (112.380,16) (113.381,16) (114.382,16) (115.383,16) (116.384,16) (117.385,16) (118.386,16) (119.388,16) (120.388,16) (121.389,16) (122.390,16) (123.390,16) (124.392,16) (125.393,16) (126.394,16) (127.396,16)};
@@ -300,11 +318,11 @@ Continuous & Fixed sixteen & 0.00 & [0.00, 0.00] & -16.06\\
 \ifdim\wd\databox>\textwidth\relax\resizebox{\textwidth}{!}{\usebox{\databox}}\else\usebox{\databox}\fi
 \end{table*}
 
-Table~\ref{tab:paired} reports the paired differences against each reference policy. Mean desired allocation is 27.99 pod-minutes for guarded control, 22.90 for the original dual policy and 34.18 for fixed sixteen. Guarded allocation is 18.09\% below fixed sixteen on this trial measure, but exceeds that of the original dual policy, which frequently missed the objective. Thus the lower violation rate has a resource cost relative to that comparator. These figures cover the measured intervals; they exclude setup, warm-up and the cost of keeping reserves idle outside a trial.
+Table~\ref{tab:paired} reports the paired differences against each reference policy. Mean desired allocation is 27.99 pod-minutes for guarded control, 22.90 for the original dual policy and 34.18 for fixed sixteen. Guarded allocation is \textbf{18.09\% below fixed sixteen} on this trial measure, but exceeds that of the original dual policy, which frequently missed the objective. Thus the lower violation rate has a resource cost relative to that comparator. These figures cover the measured intervals; they exclude setup, warm-up and the cost of keeping reserves idle outside a trial.
 
 \subsection{Reserve-Matched Native HPA}
 
-Both policies met the SLO in all nine matched cells, with zero violations across 28,866 requests. Guarded control averaged 28.07 desired pod-minutes and HPA averaged 17.09. The allocation difference favoured HPA in each workload. The higher minimum was sufficient for HPA in the follow-up. Because this cohort used different seeds, it provides a matched comparison under the higher minimum and leaves the effect of changing the minimum within the primary cohort unmeasured.
+Both policies met the SLO in \textbf{all nine matched cells}, with zero violations across 28,866 requests. Guarded control averaged \textbf{28.07 desired pod-minutes and HPA averaged 17.09}. The allocation difference favoured HPA in each workload. The higher minimum was sufficient for HPA in the follow-up. Because this cohort used different seeds, it provides a matched comparison under the higher minimum and leaves the effect of changing the minimum within the primary cohort unmeasured.
 
 \subsection{Matched Startup-Delay Results}
 \begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{2.5pt}
@@ -317,7 +335,7 @@ Delay & Load & SLO trials & Violations (\%) & Allocation\\\midrule
 24 s & Sustained & 0/4 / 0/4 & 5.29 / 5.70 & 29.25 / 24.94\\
 \bottomrule\end{tabular}
 \end{table}
-Table~\ref{tab:startup} summarizes the matched results at both startup delays. Under abrupt load both policies met the SLO at both delays, with HPA using about 41\% fewer desired pod-minutes. Under sustained load neither met the full-trial SLO. Median recovery for guarded control and HPA was 28 versus 56 s at 5 s startup and 40 versus 56 s at 24 s startup. Guarded-minus-HPA violation differences were $-2.95$ and $-0.42$ percentage points, with descriptive paired bootstrap intervals $[-7.20,1.30]$ and $[-2.00,1.15]$. Among the three seeds shared across both delays, sustained-load violations rose from 5.17\% to 5.77\% for guarded control and 6.07\% to 6.93\% for HPA. The different seed sets and the change in log storage limit comparisons of the raw delay averages.
+Table~\ref{tab:startup} summarizes the matched results at both startup delays. Under abrupt load both policies met the SLO at both delays, with HPA using \textbf{about 41\% fewer desired pod-minutes}. Under sustained load \textbf{neither policy met the full-trial SLO}. Median recovery for guarded control and HPA was \textbf{28 versus 56 s} at 5 s startup and \textbf{40 versus 56 s} at 24 s startup. Guarded-minus-HPA violation differences were $-2.95$ and $-0.42$ percentage points, with descriptive paired bootstrap intervals $[-7.20,1.30]$ and $[-2.00,1.15]$. Among the three seeds shared across both delays, sustained-load violations rose from 5.17\% to 5.77\% for guarded control and 6.07\% to 6.93\% for HPA. The different seed sets and the change in log storage limit comparisons of the raw delay averages.
 
 \subsection{Ablation and Stress Sensitivity}
 
