@@ -1,0 +1,19 @@
+# Matched-reserve revision for the co-author meeting
+
+The [original Overleaf manuscript](https://www.overleaf.com/project/6aa02e6f2330abb830c9a283) and the [separate review copy](https://www.overleaf.com/project/6b1677514e11bd4b791aae61) can be opened side by side. GitHub records the manuscript changes on its own review branch. The review copy carries the author list already present in the live original at the time of duplication.
+
+| Co-author request | Change in the review copy | What to discuss |
+| --- | --- | --- |
+| 1. Make the matched reserve the focus | The title poses the reserve-versus-controller question. The abstract and introduction lead with the matched-floor results. The original unequal-floor comparison motivates the design. | In the exploratory cohort both controllers met the SLO in nine of nine pairs. HPA used 17.09 versus 28.07 desired pod-minutes, a 39.1% reduction. The unequal-floor and matched cohorts used different seeds. The guarded no-floor ablation also passed all 15 original cells. These comparisons do not isolate a universal causal effect of the reserve. |
+| 2. Expand to at least 50 live matched-floor trials | The frozen plan schedules 56 trials in 28 pairs, with seven new seeds and four workloads, including a sustained high-load step. Both policies use the same eight-ready start, 8–16 bounds and 5-second configured startup. | Review per-workload pass counts and violations before discussing pooled effects. Compare paired 95% intervals and two-sided seed-block tests. A failure to detect a difference does not prove equivalence. The original 18-trial follow-up and previous startup-delay trials remain separate. |
+| 3. Separate Prophet–LSTM | The historical trace reproduction and its coverage analysis move to an appendix. The live controller continues to use recent request counts. | Confirm that retaining the trace reproduction in the appendix is useful for reproducibility. The minute-scale trace results do not establish a benefit for an eight-second live control loop. |
+| 4. Vary the capacity threshold by ±20% | The sensitivity protocol adds 16 live trials at 0.8C and 1.2C on abrupt and sustained loads, matched against nominal-C trials at the same four seeds. The multiplier is applied to the fitted, capped threshold. | Compare SLO pass rates, mean violation percentages and desired pod-minutes. Review abrupt and sustained load separately before making a calibration or deployment claim. |
+
+## Discussion order
+
+1. Start with the exploratory matched-floor finding and the difference between an eight-ready start and an enforced eight-replica floor.
+2. Review the expanded paired estimates, including their uncertainty and any workload-dependent differences.
+3. Review threshold sensitivity and the already observed startup-delay trade-off. Both controllers met the SLO on abrupt load. Under sustained overload neither met the trial SLO, although the guarded policy recovered sooner.
+4. Settle the headline once the new results are available. An affirmative claim that the reserve matters more would require evidence that separates replica floor effects from controller effects.
+
+The first review PDF records the existing results and the frozen plan. The expanded campaign and threshold sensitivity require completed, audited live trials before they can support a manuscript claim.

@@ -1,0 +1,634 @@
+{
+  "scenarios": {
+    "legacy_batch": {
+      "active_seconds": 5,
+      "rates": [
+        5,
+        5,
+        5,
+        5,
+        10,
+        15,
+        20,
+        25,
+        45,
+        45,
+        15,
+        10,
+        25,
+        30,
+        15,
+        5
+      ],
+      "units": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1.8,
+        1.8,
+        1.8,
+        1.8
+      ],
+      "purpose": "Previously examined pattern, for controlled comparison; not unseen workload"
+    },
+    "abrupt_batch": {
+      "active_seconds": 5,
+      "rates": [
+        5,
+        5,
+        5,
+        5,
+        40,
+        40,
+        40,
+        8,
+        8,
+        8,
+        28,
+        28,
+        28,
+        5,
+        5,
+        5
+      ],
+      "units": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1.6,
+        1.6,
+        1.6,
+        1,
+        1,
+        1
+      ],
+      "purpose": "New abrupt steps and changed work cost, fixed before final testing"
+    },
+    "continuous": {
+      "active_seconds": 8,
+      "rates": [
+        6,
+        6,
+        9,
+        15,
+        22,
+        32,
+        40,
+        18,
+        8,
+        5,
+        25,
+        30,
+        18,
+        8,
+        15,
+        5
+      ],
+      "units": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1.6,
+        1.6,
+        1.6,
+        1.6,
+        1.6,
+        1.6
+      ],
+      "purpose": "New uninterrupted traffic with oscillation and service-cost shift"
+    },
+    "sustained_continuous": {
+      "active_seconds": 8,
+      "rates": [
+        6,
+        6,
+        9,
+        15,
+        60,
+        60,
+        60,
+        60,
+        60,
+        60,
+        38,
+        38,
+        18,
+        12,
+        8,
+        5
+      ],
+      "units": [
+        1,
+        1,
+        1,
+        1,
+        1.4,
+        1.4,
+        1.4,
+        1.4,
+        1.4,
+        1.4,
+        1.4,
+        1.4,
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  },
+  "seeds": [
+    2027,
+    2039,
+    2053,
+    2063,
+    2081,
+    2089,
+    2099
+  ],
+  "plan": [
+    {
+      "scenario": "continuous",
+      "seed": 2027,
+      "mode": "cpu_hpa",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "continuous",
+      "seed": 2027,
+      "mode": "guarded",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "sustained_continuous",
+      "seed": 2027,
+      "mode": "guarded",
+      "multiplier": 1.2
+    },
+    {
+      "scenario": "sustained_continuous",
+      "seed": 2027,
+      "mode": "guarded",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "sustained_continuous",
+      "seed": 2027,
+      "mode": "cpu_hpa",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "sustained_continuous",
+      "seed": 2027,
+      "mode": "guarded",
+      "multiplier": 0.8
+    },
+    {
+      "scenario": "abrupt_batch",
+      "seed": 2027,
+      "mode": "guarded",
+      "multiplier": 0.8
+    },
+    {
+      "scenario": "abrupt_batch",
+      "seed": 2027,
+      "mode": "cpu_hpa",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "abrupt_batch",
+      "seed": 2027,
+      "mode": "guarded",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "abrupt_batch",
+      "seed": 2027,
+      "mode": "guarded",
+      "multiplier": 1.2
+    },
+    {
+      "scenario": "legacy_batch",
+      "seed": 2027,
+      "mode": "cpu_hpa",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "legacy_batch",
+      "seed": 2027,
+      "mode": "guarded",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "abrupt_batch",
+      "seed": 2039,
+      "mode": "guarded",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "abrupt_batch",
+      "seed": 2039,
+      "mode": "guarded",
+      "multiplier": 1.2
+    },
+    {
+      "scenario": "abrupt_batch",
+      "seed": 2039,
+      "mode": "cpu_hpa",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "abrupt_batch",
+      "seed": 2039,
+      "mode": "guarded",
+      "multiplier": 0.8
+    },
+    {
+      "scenario": "legacy_batch",
+      "seed": 2039,
+      "mode": "cpu_hpa",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "legacy_batch",
+      "seed": 2039,
+      "mode": "guarded",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "continuous",
+      "seed": 2039,
+      "mode": "guarded",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "continuous",
+      "seed": 2039,
+      "mode": "cpu_hpa",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "sustained_continuous",
+      "seed": 2039,
+      "mode": "guarded",
+      "multiplier": 0.8
+    },
+    {
+      "scenario": "sustained_continuous",
+      "seed": 2039,
+      "mode": "guarded",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "sustained_continuous",
+      "seed": 2039,
+      "mode": "guarded",
+      "multiplier": 1.2
+    },
+    {
+      "scenario": "sustained_continuous",
+      "seed": 2039,
+      "mode": "cpu_hpa",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "legacy_batch",
+      "seed": 2053,
+      "mode": "cpu_hpa",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "legacy_batch",
+      "seed": 2053,
+      "mode": "guarded",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "abrupt_batch",
+      "seed": 2053,
+      "mode": "guarded",
+      "multiplier": 0.8
+    },
+    {
+      "scenario": "abrupt_batch",
+      "seed": 2053,
+      "mode": "guarded",
+      "multiplier": 1.2
+    },
+    {
+      "scenario": "abrupt_batch",
+      "seed": 2053,
+      "mode": "guarded",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "abrupt_batch",
+      "seed": 2053,
+      "mode": "cpu_hpa",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "sustained_continuous",
+      "seed": 2053,
+      "mode": "guarded",
+      "multiplier": 1.2
+    },
+    {
+      "scenario": "sustained_continuous",
+      "seed": 2053,
+      "mode": "guarded",
+      "multiplier": 0.8
+    },
+    {
+      "scenario": "sustained_continuous",
+      "seed": 2053,
+      "mode": "cpu_hpa",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "sustained_continuous",
+      "seed": 2053,
+      "mode": "guarded",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "continuous",
+      "seed": 2053,
+      "mode": "cpu_hpa",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "continuous",
+      "seed": 2053,
+      "mode": "guarded",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "continuous",
+      "seed": 2063,
+      "mode": "cpu_hpa",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "continuous",
+      "seed": 2063,
+      "mode": "guarded",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "sustained_continuous",
+      "seed": 2063,
+      "mode": "guarded",
+      "multiplier": 1.2
+    },
+    {
+      "scenario": "sustained_continuous",
+      "seed": 2063,
+      "mode": "guarded",
+      "multiplier": 0.8
+    },
+    {
+      "scenario": "sustained_continuous",
+      "seed": 2063,
+      "mode": "guarded",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "sustained_continuous",
+      "seed": 2063,
+      "mode": "cpu_hpa",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "legacy_batch",
+      "seed": 2063,
+      "mode": "guarded",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "legacy_batch",
+      "seed": 2063,
+      "mode": "cpu_hpa",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "abrupt_batch",
+      "seed": 2063,
+      "mode": "cpu_hpa",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "abrupt_batch",
+      "seed": 2063,
+      "mode": "guarded",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "abrupt_batch",
+      "seed": 2063,
+      "mode": "guarded",
+      "multiplier": 1.2
+    },
+    {
+      "scenario": "abrupt_batch",
+      "seed": 2063,
+      "mode": "guarded",
+      "multiplier": 0.8
+    },
+    {
+      "scenario": "abrupt_batch",
+      "seed": 2081,
+      "mode": "guarded",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "abrupt_batch",
+      "seed": 2081,
+      "mode": "cpu_hpa",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "continuous",
+      "seed": 2081,
+      "mode": "cpu_hpa",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "continuous",
+      "seed": 2081,
+      "mode": "guarded",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "legacy_batch",
+      "seed": 2081,
+      "mode": "guarded",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "legacy_batch",
+      "seed": 2081,
+      "mode": "cpu_hpa",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "sustained_continuous",
+      "seed": 2081,
+      "mode": "cpu_hpa",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "sustained_continuous",
+      "seed": 2081,
+      "mode": "guarded",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "abrupt_batch",
+      "seed": 2089,
+      "mode": "cpu_hpa",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "abrupt_batch",
+      "seed": 2089,
+      "mode": "guarded",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "continuous",
+      "seed": 2089,
+      "mode": "guarded",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "continuous",
+      "seed": 2089,
+      "mode": "cpu_hpa",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "legacy_batch",
+      "seed": 2089,
+      "mode": "cpu_hpa",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "legacy_batch",
+      "seed": 2089,
+      "mode": "guarded",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "sustained_continuous",
+      "seed": 2089,
+      "mode": "cpu_hpa",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "sustained_continuous",
+      "seed": 2089,
+      "mode": "guarded",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "abrupt_batch",
+      "seed": 2099,
+      "mode": "guarded",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "abrupt_batch",
+      "seed": 2099,
+      "mode": "cpu_hpa",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "legacy_batch",
+      "seed": 2099,
+      "mode": "guarded",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "legacy_batch",
+      "seed": 2099,
+      "mode": "cpu_hpa",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "continuous",
+      "seed": 2099,
+      "mode": "cpu_hpa",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "continuous",
+      "seed": 2099,
+      "mode": "guarded",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "sustained_continuous",
+      "seed": 2099,
+      "mode": "cpu_hpa",
+      "multiplier": 1.0
+    },
+    {
+      "scenario": "sustained_continuous",
+      "seed": 2099,
+      "mode": "guarded",
+      "multiplier": 1.0
+    }
+  ],
+  "replica_limit": 16,
+  "initial_replicas": 8,
+  "startup_delay_seconds": 5,
+  "slo": {
+    "status": 200,
+    "latency_ms": 500,
+    "minimum_request_compliance": 0.99
+  },
+  "timing_validity": {
+    "max_dispatch_delay_ms": 500,
+    "max_sampler_gap_seconds": 3,
+    "max_decision_lateness_seconds": 1
+  },
+  "retry_rule": "Retry protocol-invalid attempts once; keep both attempts and report incomplete blocks.",
+  "matched_analysis": "Paired within seed and workload. Aggregate with seed-block inference; four workload types fixed.",
+  "sensitivity_analysis": "Multiply the fitted, capped C by 0.8 or 1.2 after fitting. Compare with nominal C within seed and workload.",
+  "source_sha256": {
+    "experiments.py": "78985f7e40fb6f0da9fc39b813a84bb13f4ea57c8faed728c88c4fb6204bd3b4",
+    "controller_v2.py": "b09ec39a367d071bee11511725be5313f9df651a80db77f30504731625582741",
+    "../contribution/controller.py": "2eed0e30e528d07dee08287aec04baa799839be2cded745267814881b7e8dac0",
+    "reserve-followup/frozen-protocol.json": "4b0d26b5fee38c6a73bd013ce4648496597a3680f3e30d5b5255b6c907569fef",
+    "matched_expansion/run.py": "ab9225415de860d7a4733b6f2709194dc167662dd4d91b21f372feaa6bcf8c41",
+    "matched_expansion/analyze.py": "2c4fc8113d4bced8824dcba58d0c4e159d4422de619c8b7d630b8231135d5219",
+    "development-capacity-01/summary.json": "b404389ea71e7a95ce22799bd6569013d11f7564bec1f93dcf082839f491966a",
+    "development-capacity-02/summary.json": "7ef1c8e442cf051e5aa7353711331f6f86234d6c30ffa937226967c66ace6bd9",
+    "development-capacity-03/summary.json": "75fe6e8fa3b28f38f842f3977ce9427c4bacd2a64ef97dc59aebf9e5ab15cd1b"
+  },
+  "frozen_utc": "2026-12-07T09:05:19.743406+00:00"
+}

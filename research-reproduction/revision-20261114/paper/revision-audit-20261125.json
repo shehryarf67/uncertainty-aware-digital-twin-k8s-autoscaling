@@ -15,11 +15,11 @@
   "displayed_ablation_equality_verified": true,
   "all_table_cells_equations_plot_coordinates_and_bibliography_preserved": false,
   "citations_resolve": 33,
-  "source_sha256": "114979086e1aec6d48d313b27e2dce94e0643978cfbc8887278e58aa3b89017c",
-  "pdf_sha256": "08ad95cb3a00ca30189f5d1cb85ab2cd65f9c0e7759665e7f40ccb30fd749726",
+  "source_sha256": "d9f661b64b3f7b53a144120aba7065bf6fd534e01fb42e8bac6e4fa5eadae30f",
+  "pdf_sha256": "2be1bdb4ca76ef0c44dd451dd7a7d40af1766faade03582f3d8247763013e893",
   "pages": 11,
   "overleaf_compile_errors": 0,
-  "scope": "Reviewer revision with highlighted findings and seven-study related-work comparison",
+  "scope": "Separate matched-reserve meeting draft; expanded live results pending",
   "matched_startup_delay": {
     "valid_trials": 33,
     "valid_requests": 91080,
@@ -31,5 +31,6 @@
   "final_figure_count": 2,
   "final_table_count": 6,
   "all_visuals_referenced": true,
-  "related_work_comparison_studies": 7
+  "related_work_comparison_studies": 7,
+  "expanded_experiment_status": "running"
 }

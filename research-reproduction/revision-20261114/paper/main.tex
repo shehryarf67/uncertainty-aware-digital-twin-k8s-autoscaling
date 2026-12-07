@@ -10,8 +10,8 @@
 \newsavebox{\databox}
 \renewcommand{\dbltopfraction}{.9}
 \renewcommand{\textfraction}{.1}
-\title{Capacity-Calibrated, Readiness-Aware Kubernetes Autoscaling:\\A Matched Evaluation of Replica Reserves}
-\author{Shehryar Faisal, Abdul Mahid, Basharat Hussain, and Muhammad Islam}
+\title{Does the Reserve Matter More Than the Controller?\\A Matched Evaluation of Kubernetes Autoscaling}
+\author{Shehryar Faisal, Abdul Mahid, Basharat Hussain, and Farhan Aadil$^{*}$ }
 \date{November 2026}
 \renewcommand{\dbltopfraction}{0.95}
 \renewcommand{\dblfloatpagefraction}{0.85}
@@ -22,29 +22,23 @@
 \makeatletter\let\@makefnmark\@empty\makeatother
 \footnotetext{Shehryar Faisal and Abdul Mahid are affiliated with the National University of Computer and Emerging Sciences (NUCES), Islamabad 44000, Pakistan.\par
 Basharat Hussain is with the Department of Computer Science, National University of Computer and Emerging Sciences (NUCES), Islamabad 44000, Pakistan (email: \href{mailto:basharat.hussain@isb.nu.edu.pk}{basharat.hussain@isb.nu.edu.pk}).\par
-Muhammad Islam is with the College of Science and Engineering, James Cook University, Cairns, QLD, Australia (email: \href{mailto:muhammad.islam1@jcu.edu.au}{muhammad.islam1@jcu.edu.au}).}
+F. Aadil is working with Computer Engineering Department, Sivas University of Science and Technology, Sivas, Turkey.(email: \href{mailto:farhan.aaadil@sivas.edu.tr}{farhan.aaadil@sivas.edu.tr}).}
 \endgroup
 \noindent\textbf{Abstract.}\quad
-We evaluate a capacity-calibrated Kubernetes autoscaler that sizes deployments from observed demand, recent CPU cost, and a measured work threshold per ready replica. Deployment logs showed that the pilot's latency-error margin alone could exceed the SLO threshold, leaving no feasible replica count. Fixed deployments also ran short of capacity during peak load. The revised controller keeps spare replicas ready and delays scale-down after pressure. A separate Prophet--LSTM reproduction evaluates historical forecasts. The live controller uses a short-horizon rule based on recent request counts.
+Autoscaler comparisons can attribute gains to controller logic when the policies also maintain different replica reserves. We compare a capacity-calibrated, readiness-aware policy with native CPU Horizontal Pod Autoscaling (HPA) on a local K3s cluster. The service-level objective (SLO) requires at least 99\% of requests in a trial to return HTTP 200 within 500 ms.
 
-On a local K3s cluster, 75 primary trials produced 120275 measured requests. The revised controller met the objective of at least 99\% HTTP-200 responses within 500 ms in \textbf{15 of 15 workload--seed cells}. The original dual policy met it in \textbf{0 of 15} and CPU HPA in \textbf{1 of 15}. Mean trial violation rates were 0.00\%, 19.82\% and 31.65\%, respectively. Mean desired allocation was 27.99 pod-minutes for the revision and 34.18 for fixed sixteen-replica capacity. However, eighteen additional trials with the same minimum of eight replicas showed that native HPA also met the objective in all nine cells, using \textbf{17.09 versus 28.07 mean desired pod-minutes} for the revision. We also checked response predictions in eighteen live validation blocks and tested controller variants in 1,000 simulation rollouts. The live comparison supports the changes to our initial controller and leaves any advantage over HPA with the same reserve unproven. Code and experimental artifacts are available at \href{https://github.com/shehryarf67/uncertainty-aware-digital-twin-k8s-autoscaling}{the GitHub repository}.
-
+In the exploratory matched-floor cohort, both controllers met the SLO in \textbf{all nine pairs} with a minimum of eight replicas. HPA used \textbf{39.1\% less desired allocation} (17.09 versus 28.07 mean pod-minutes). In a separate startup-delay campaign, both policies met the SLO under abrupt load. Under sustained overload, neither met the full-trial SLO, although the readiness-aware controller recovered sooner. The earlier unequal-floor comparison motivated the matched design. These results support benchmarking with the same reserve and sizing that reserve before attributing an SLO gain to controller logic. Code and experimental artifacts are available at \href{https://github.com/shehryarf67/uncertainty-aware-digital-twin-k8s-autoscaling/tree/review/matched-reserve-20261207}{the GitHub repository}.
 \par
 
-
 \section{Introduction}
-A workload forecast estimates how many requests will arrive. An autoscaler must also decide how many replicas can serve those requests within the required response time, and when those replicas must be ready. These decisions depend on request cost and startup delay as well as demand. Studies of Kubernetes HPA operation and tuning show why resource settings matter when evaluating a scaling policy \cite{j01,j02}.
+An autoscaler must decide how many replicas can serve incoming work within a response-time target, and when those replicas must be ready. CPU demand, request cost and startup delay all affect that decision. Kubernetes HPA studies show that resource settings can materially affect an autoscaling comparison \cite{j01,j02}.
 
-The live study asks whether capacity calibration and readiness-aware scaling change the reliability and allocation trade-off, and how much of the observed difference persists when HPA has the same replica floor. We also reproduce the Prophet--LSTM method of Guruge and Priyadarshana \cite{guruge} as a separate trace study. Its forecasts are excluded from the live controller.
+Our initial experiment compared a guarded policy with an eight-replica floor against native CPU HPA with a one-replica floor. It motivated a matched design by showing how favourable an unequal-floor comparison can look for the controller with more reserve. When we instead gave both policies a floor of eight, both met the SLO in all nine exploratory pairs, and \textbf{HPA used 39.1\% fewer desired pod-minutes}. The two cohorts used different seeds. They motivate testing reserve settings explicitly and cannot identify how much of the initial gap the reserve caused.
 
-The first controller exposed a problem in how prediction error was used. In twelve of 48 dual-policy decisions, the latency correction alone exceeded the 500-ms target. Adding capacity could not make any positive predicted latency satisfy that surrogate constraint. Development load tests also showed failures with fixed six-replica capacity at peak conditions on the host. These observations motivated changes to both sizing and the capacity limit.
-
-The revised implementation sizes replicas using a measured capacity envelope and recent request CPU cost. It keeps ready capacity available while additional pods start, and delays scale-down after observed pressure. We evaluate the combined revision against the original dual policy, a reserve ablation, native CPU HPA and fixed capacity. Raising the maximum from six to sixteen replicas changes the experimental conditions, so we rerun the original policy under the expanded limit instead of attributing the entire pilot-to-revision difference to the algorithm.
-
-The primary HPA comparison evaluates each configuration as deployed. Because their replica floors differ, the contrast includes the effect of the reserve. The exploratory follow-up compares both policies at the same floor and measures their observed SLO compliance and desired pod-minutes.
+We evaluate HPA against a guarded controller that combines calibrated CPU work per ready replica, short-horizon demand sizing and readiness checks. The matched experiments hold the minimum and maximum replica counts and the initial ready count fixed. A separate startup-delay campaign tests the boundary of the result under abrupt load and sustained overload. We include the original controller and fixed-capacity comparisons as secondary evidence and report allocation alongside compliance and recovery.
 
 \section{Related Work}
-Guruge and Priyadarshana add an LSTM residual estimate to Prophet's trend and seasonal forecast \cite{guruge,prophet,lstm}. That architecture belongs to the trace experiments. On the cluster, a separate predictor works from recent request counts, so better trace RMSE would not in itself explain a live SLO result.
+Guruge and Priyadarshana combine Prophet and LSTM to drive a Kubernetes scaler \cite{guruge}. Appendix~\ref{app:forecast} records our separate reproduction.
 
 Autoscaling surveys cover provisioning across cloud, container, edge and IoT systems \cite{j06,j08,j09,j24,j26}. For our Kubernetes comparison, the relevant point is where a policy changes the control loop. CPU HPA has tunable targets and replica bounds \cite{j01,j02}. SATA adjusts the target in response to service-level behaviour \cite{j04}, while Mondal et al.\ implement workload prediction and replica evaluation through the Custom Pod Autoscaler framework \cite{j03}. Our first comparison changed both the controller and the minimum replica count. We matched the minimum in a separate experiment to see how native HPA performed with the same floor.
 
@@ -79,33 +73,10 @@ Guruge and Priyadarshana (2025) \cite{guruge} & Prophet plus LSTM residual forec
 \end{tabular}
 \end{table*}
 
-\section{Baseline Validation}
-Let $y_t$ be workload, $p_t$ a Prophet estimate and $r_t=y_t-p_t$ its residual. A causal one-minute hybrid predicts
-\begin{equation}\widehat y_{t\mid t-1}=p_t+f_\theta(r_{t-1}).\end{equation}
-For target $t$, the LSTM receives the preceding residual rather than the residual of the observation being scored. Once a test observation has occurred, it may be used for the next forecast. This gives a rolling one-step evaluation, rather than a forecast of the entire test period from a single origin. The official supplied NASA-HTTP and WorldCup98 files contain 81,396 and 125,300 observed minute rows, with chronological 70/30 partitions of 56,977/24,419 and 87,710/37,590. They omit 7,884 and ten calendar minutes. Gap filtering leaves 24,390 NASA and 37,590 WorldCup eligible targets; missing traffic is not asserted to be zero.
 
-The NASA notebook fits linear Prophet growth and the WorldCup notebook fits flat growth. They share a changepoint prior of 5.1 and seasonality prior of 30, with Fourier orders of 50 for daily and 20 for weekly seasonality. Yearly seasonality is disabled. In both notebooks, one residual enters two 50-unit LSTM layers and a linear output layer. Training uses Adam and MSE, with batches of 16 and a validation fraction of 0.2. The notebooks allow 20 epochs and the paper reports 50. In our four faithful fits, the five-epoch patience rule stopped training at epoch six and restored the first epoch's weights. We ran two fits per trace on an Intel i7-1255U using Python 3.12.14, TensorFlow 2.17, Keras 3.4.1 and Prophet 1.1.5.
-
-Consider a residual from row $i$. The released notebook uses it to predict row $i+1$, then puts that prediction back on row $i$. The final row has no aligned prediction and is filled with its observed residual, yielding an exact final prediction. In NASA, the scaler sees all residuals. In WorldCup, the count scaler is fitted before the split. We keep those details in the faithful runs. The causal implementation moves the prediction to its target row, drops the final-row fallback, excludes targets across gaps and fits the transforms on the early neural training prefix. Random states are fixed to 42. Prophet fits the full outer training period, so neural validation uses residuals conditional on that Prophet fit. Outer-test observations stay outside all fitting.
-
-
-\begin{table}[t]\centering\small\setlength{\tabcolsep}{3pt}
-\caption{Forecast RMSE. Faithful means use full released tests; causal NASA excludes 29 gap targets. WorldCup is displayed on the common author scale after causal fitting.}\label{tab:baseline}
-\savebox{\databox}{%
-\begin{tabular}{lrrr}\toprule
-Trace & Published & Faithful & Causal\\\midrule
-NASA & 7.990 & 8.02163 & 14.2902\\
-WorldCup & 0.003358 & 0.00337950 & 0.00388174\\
-\bottomrule\end{tabular}
-}
-\ifdim\wd\databox>\columnwidth\relax\resizebox{\columnwidth}{!}{\usebox{\databox}}\else\usebox{\databox}\fi
-\end{table}
-
-
-Table~\ref{tab:baseline} summarizes the forecasting comparison. On common NASA targets, faithful mean RMSE is 8.01251. The causal hybrid has RMSE 14.2902, below persistence at 16.3871. On WorldCup the raw-count comparison reverses: 890.5685 for the causal hybrid and 762.7463 for persistence. A hybrid that helps on one trace can therefore add forecasting error on another. The correction changes alignment, scaling and gap handling together. The trace study cannot attribute the error change to a single correction or establish a benefit for the live controller.
 
 \section{Initial Controller Diagnosis}
-An earlier integration check connected the authors' Java 21/Spring Boot 3.4.2 application and forecasting scaler to KEDA 2.18, Prometheus 2.55.1 and local K3s. Scaler logic was preserved while compatible gRPC bindings were regenerated. Stable, increasing, spike and decreasing scenarios produced 6,870 measured requests per controller in scheduling-validated runs. Forecast KEDA and CPU HPA had zero HTTP failures and zero observations above 500 ms. Forecast scaling held three replicas; HPA moved from one to three. Sampled allocation was 23.286 versus 13.778 pod-minutes. The integration test confirmed that the scaler could issue decisions through KEDA and that the application served the offered traffic. Since both policies stayed within the latency threshold, it supplied little evidence about how either policy would behave near overload.
+
 
 For the next tests, we needed a service that could saturate on the local host. We used a CPU-bound application and fitted the pilot's monotone response curve $g(x)$ to effective P99. Its input $x=\lambda c/n$ is the offered request rate times the median CPU milliseconds per request, divided by the number of ready replicas. Eighteen blocks fit the curve and twelve calibrate the latency margin. The dual policy adds margins for demand and latency, looks ahead two cycles, and checks replica counts from one to six. Each cycle offers traffic for five seconds and gives outstanding requests another three seconds to drain.
 
@@ -202,7 +173,7 @@ Before removing a replica, the code checks two counters. It needs three consecut
 The implementation first computes the raw requirement from Equation~\ref{eq:sizing}, clips it to the reserve and ceiling, and applies the pressure and scale-down rules to obtain a target. At that target, it divides upper demand times estimated CPU cost by the target count and evaluates the isotonic curve. The feasibility flag requires work at or below the largest profiled input, predicted P99 at most 500 ms, and the raw requirement within the ceiling. Both diagnostics are logged after target selection. Actual SLO compliance comes from measured requests. Figure~\ref{fig:architecture} shows the calibration inputs and live control loop.
 
 \section{Experimental Design}
-\subsection{Repeated Kubernetes Evaluation}
+\subsection{Initial Unequal-Floor Experiment and Exploratory Follow-Up}
 We run the expanded study on the same local Intel host, using K3s v1.33.6+k3s1 and containerd 2.1.5 under Ubuntu WSL2. The external controller reaches the Kubernetes API through a loopback-only proxy. The frozen protocol records hashes of the controller, harness and development inputs, so the analysis can check whether the evaluated source changed.
 
 We compare guarded control, the original dual policy, the reserve ablation, CPU HPA and a fixed deployment of sixteen replicas. The dual policy reads its pilot profile and runs its original decision logic with the limit raised to sixteen. We wait for eight ready replicas before starting any adaptive policy. The fixed deployment starts with sixteen. The harness excludes setup and two warm-up cycles from both the request and allocation totals.
@@ -227,13 +198,20 @@ The generator uses absolute send deadlines, jittered request slots and no connec
 
 A monitor reads desired and ready counts about once per second. The harness integrates desired allocation through the end of the trial. The archive lets us bound the contribution after the final sample because it retains the sample times but omits the exact end clock. A trial must complete, record one decision observation per cycle, send the expected number of requests and have zero sampler errors. Maximum dispatch delay, sampler gap and decision lateness must be below 500 ms, three seconds and one second, respectively. The protocol allows one retry for timing-invalid runs and stores both attempts. An SLO miss alone does not trigger a retry.
 
+\subsection{Expanded Matched-Floor and Capacity-Threshold Experiments}
+The new matched-floor protocol specifies 56 live trials: seven fresh seeds crossed with four workloads and two controllers. It retains the previous batch, abrupt batch and continuous workloads and adds a sustained 60-requests/s step with increased CPU work. Both policies start with eight ready replicas, use bounds of 8--16, and run with a configured five-second startup delay. Policy order is randomized within each workload--seed block. We retain timing-invalid attempts, allow one retry per condition and only include complete pairs in policy contrasts.
+
+A nested sensitivity experiment specifies 16 additional live trials with the guarded controller. Four of the fresh seeds are crossed with the abrupt batch and sustained continuous workloads and two perturbations, $0.8C$ and $1.2C$. We apply the multipliers to the calibrated threshold after its safety cap, leaving the headroom procedure, fitted response curve, replica bounds, feedback and workload fixed. The nominal-$C$ guarded trial from the same workload and seed serves as the reference.
+
+We report equal-weight trial violation percentages, trial SLO pass counts and desired pod-minutes. For pooled inference, complete seed blocks keep the workload mix fixed. We use 20,000 paired bootstrap draws of seed blocks for descriptive 95\% intervals and enumerate two-sided sign flips of the seed-level differences. A non-significant difference is insufficient to claim SLO equivalence.
+
 \subsection{Matched Startup-Delay Trials}
 We ran a separate live campaign with both controllers starting at eight ready replicas and bounded to 8--16. The frozen plan crossed the abrupt batch workload and a continuous workload with a sustained step to 60 requests/s at 1.4 units of CPU work with two configured pod startup delays (5 and 24 s). Each cell used four paired seeds. The HPA settings, guarded controller and timing validity cutoffs stayed fixed. Recovery is the time from burst onset to the end of the first of two consecutive eight-second request-send blocks meeting the SLO.
 
 Both slow sustained guarded attempts at seed 1451 logged all scheduled requests but failed the 500-ms dispatch cutoff (975 and 985 ms). We retained both attempts and omitted the unmatched HPA trial from paired estimates. For the continuation we wrote logs to WSL's native filesystem and specified a fresh matched pair at seed 1679 before running it. The campaign retained 33 valid trials (91,080 requests), of which 32 (86,960 requests) form the 16 reported pairs.
 
-\subsection{Historical Bounds and Independent Plant}
-For the historical bound analysis, we reuse saved causal forecasts and do not retrain the predictors. We take the first 20\% of eligible outer-test targets as a new calibration prefix: 4,878 NASA observations and 7,518 WorldCup observations. This leaves 19,512 and 30,072 targets for evaluation. The static correction uses the prefix's upper-error quantile. The adaptive correction starts from its last forty errors and updates after each new outcome. This analysis measures how often the demand stays below an upper bound; it does not test application response time.
+\subsection{Independent Simulation Plant}
+
 
 To check the fitted response mapping, we measure eighteen combinations outside the development set: 6, 10 and 14 replicas crossed with 12, 24 and 36 requests/s and work multipliers of 1.1 and 1.5. Each block offers traffic for five seconds and allows three seconds for drainage, for 2,160 requests in total. The curve and capacity threshold remain frozen. The input CPU cost is measured within each block. The check therefore concerns response prediction conditional on realized cost, rather than the ability to predict a future change in CPU demand.
 
@@ -245,17 +223,20 @@ Twenty-five paired seeds, five regimes and eight policies give 1,000 rollouts of
 We assess the SLO per trial and average violation rates, trial P99s and desired pod-minutes across trials. For the primary cohort, we align policies by seed and enumerate all $5^5=3125$ ordered bootstrap resamples \cite{bootstrap}. We use the same resampling scheme for individual means and guarded-minus-reference differences, with linear interpolation at the 2.5th and 97.5th percentiles. An all-zero sample gives a degenerate interval. These intervals describe variability across the observed runs and cannot establish a rare-event failure rate. Simulation estimates apply to the specified plant and seeds.
 
 \section{Results}
-\subsection{Preserved Forecasting Evidence}
+\subsection{Live Demand-Bound Coverage}
 
 
-At a nominal 90\%, the historical adaptive demand bounds covered 90.02\% of NASA and 90.33\% of WorldCup targets. Static coverage was 89.74\% and 96.87\%, respectively; point coverage was 57.52\% and 78.87\%. These corrections leave the saved point forecasts unchanged, so they do not improve point RMSE or establish request-level compliance.
 
-Separately, in the 15 primary guarded Kubernetes trials, the live upper bound covered \textbf{150 of 195 matured forecasts (76.9\%)}: 50/65 in previous batch, 55/65 in abrupt batch, and 45/65 in continuous traffic. A forecast is covered when its bound reaches the largest observed request rate over its horizon. The SLO instead counts HTTP-200 responses within 500 ms. Guarded control met that SLO in all 15 trials despite misses in forecast coverage.
+
+In the 15 guarded Kubernetes trials from the initial campaign, the live upper bound covered \textbf{150 of 195 matured forecasts (76.9\%)}: 50/65 in previous batch, 55/65 in abrupt batch, and 45/65 in continuous traffic. A forecast is covered when its bound reaches the largest observed request rate over its horizon. The SLO instead counts HTTP-200 responses within 500 ms. Guarded control met that SLO in all 15 trials despite misses in forecast coverage.
 \subsection{Development Capacity Checks}
 
 Applying Equation~\ref{eq:capacity} to the development profile gives 170.12 CPU-ms/s per ready replica. With six replicas, violations reached 13.33\% at 45 requests/s and 18.67\% at 30 requests/s with 1.8 times the work per request. Both exceeded the 1\% limit. We therefore evaluate policies under a shared sixteen-replica ceiling and use the new original-policy runs for comparison.
 
 The validation set contains 2160 requests across eighteen new conditions. All eighteen blocks met the request objective. Seventeen were screened as safe by the capacity envelope, and none of those seventeen failed. The effective-P99 mean absolute error of 94.04 ms (median absolute error 88.45 ms) nevertheless shows that the response curve is not an exact latency model. CPU cost is measured within each block, and only one short block is available per condition.
+
+\subsection{Expanded Matched-Floor and Threshold Results}
+The expanded matched-floor and threshold campaigns are in progress. The results reported in this draft come from the previously completed cohorts.
 
 \subsection{Repeated Live SLO Outcomes}
 
@@ -320,7 +301,7 @@ Continuous & Fixed sixteen & 0.00 & [0.00, 0.00] & -16.06\\
 
 Table~\ref{tab:paired} reports the paired differences against each reference policy. Mean desired allocation is 27.99 pod-minutes for guarded control, 22.90 for the original dual policy and 34.18 for fixed sixteen. Guarded allocation is \textbf{18.09\% below fixed sixteen} on this trial measure, but exceeds that of the original dual policy, which frequently missed the objective. Thus the lower violation rate has a resource cost relative to that comparator. These figures cover the measured intervals; they exclude setup, warm-up and the cost of keeping reserves idle outside a trial.
 
-\subsection{Reserve-Matched Native HPA}
+\subsection{Exploratory Matched-Floor Results}
 
 Both policies met the SLO in \textbf{all nine matched cells}, with zero violations across 28,866 requests. Guarded control averaged \textbf{28.07 desired pod-minutes and HPA averaged 17.09}. The allocation difference favoured HPA in each workload. The higher minimum was sufficient for HPA in the follow-up. Because this cohort used different seeds, it provides a matched comparison under the higher minimum and leaves the effect of changing the minimum within the primary cohort unmeasured.
 
@@ -363,7 +344,7 @@ The 1000 rollouts supplement the preserved 350-rollout pilot. In Table~\ref{tab:
 \section{Discussion and Limitations}
 \textbf{Pilot and primary capacity settings.} The pilot starts at one replica and can request up to six. In the primary study the adaptive policies begin at eight ready replicas and can request sixteen. We therefore use the rerun of the original dual policy under the larger ceiling when comparing it with the revision. That comparison measures the combined effect of the revised profile and control rules. The reserve and simulation ablations address individual rules under their own conditions.
 
-\textbf{Interpreting the HPA comparison.} The primary HPA floor is one and the guarded floor is eight. In the exploratory follow-up, both had a floor of eight and met the SLO in all nine matched cases. HPA averaged 17.09 desired pod-minutes and guarded control averaged 28.07. Those workloads show no observed SLO gain to justify the extra allocation. The follow-up used three seeds per workload and was designed after early primary outcomes, so we evaluated startup delay in a separate, prospectively specified cohort.
+\textbf{Interpreting the HPA comparison.} In the initial unequal-floor experiment the HPA floor is one and the guarded floor is eight. In the exploratory follow-up, both had a floor of eight and met the SLO in all nine matched cases. HPA averaged 17.09 desired pod-minutes and guarded control averaged 28.07. Those workloads show no observed SLO gain to justify the extra allocation. The follow-up used three seeds per workload and was designed after early primary outcomes, so we evaluated startup delay in a separate, prospectively specified cohort.
 
 \textbf{Role of the response model.} The sizing equation uses the capacity threshold. The isotonic model estimates tail latency at the proposed count for diagnostics. In the eighteen validation blocks, we measured the CPU cost in the block where we recorded latency. The 94.04-ms effective-P99 mean absolute error therefore describes conditional response estimation. To test counterfactual decisions, we would also need evidence about the latency reached at alternative replica counts when CPU cost must be estimated before acting.
 
@@ -374,11 +355,40 @@ The 1000 rollouts supplement the preserved 350-rollout pilot. In Table~\ref{tab:
 Under sustained load the extra allocation bought faster observed recovery, but neither policy met the trial SLO. Testing additional reserve levels and independent capacity profiles would help identify where that trade-off changes.
 
 \section{Conclusion}
-With causal alignment, training-only scaling and gap filtering, the Prophet--LSTM hybrid beat persistence on NASA and trailed it on WorldCup. The live controller used a different predictor, based on recent request counts, and sized replicas from a profile of the CPU-bound service.
-
-Across 75 primary trials and 120275 requests, the capacity-calibrated revision met the strict request objective in all fifteen workload--seed cells, compared with none for the original dual policy. It used 27.99 mean desired pod-minutes, below the 34.18 of fixed sixteen-replica capacity. In the eighteen-trial follow-up, HPA with a minimum of eight replicas met the objective in every cell and used fewer pod-minutes than the revision. The response checks describe this service at measured CPU costs, and the 1,000 simulation rollouts document stress behaviour under a separate queueing model. On the tested cluster, the revision fixed failures of the original controller. In the startup-delay campaign, guarded control recovered faster under sustained load, while neither policy met the full-trial SLO. HPA met the SLO at lower allocation under abrupt load.
+Controller comparisons can change when the replica floor is matched. In the exploratory matched-floor cohort both controllers met the request objective in all nine pairs, with 39.1\% lower desired allocation for HPA. Under sustained overload in the startup-delay experiment, the guarded controller regained compliant eight-second windows sooner, and both policies still missed the full-trial target. For deployments like the tested one, these findings support reporting the reserve, startup behaviour and allocation cost alongside any SLO improvement.
 
 \appendix
+\section{Historical Forecasting Reproduction}\label{app:forecast}
+The forecasting study is included for completeness but does not inform the live controller. We reproduce Guruge and Priyadarshana's Prophet and LSTM baseline \cite{guruge,prophet,lstm}; multi-step conformal forecasting provides context for the separate interval check \cite{j20,j21}.
+
+Let $y_t$ be workload, $p_t$ a Prophet estimate and $r_t=y_t-p_t$ its residual. A causal one-minute hybrid predicts
+\begin{equation}\widehat y_{t\mid t-1}=p_t+f_\theta(r_{t-1}).\end{equation}
+For target $t$, the LSTM receives the preceding residual rather than the residual of the observation being scored. Once a test observation has occurred, it may be used for the next forecast. This gives a rolling one-step evaluation, rather than a forecast of the entire test period from a single origin. The official supplied NASA-HTTP and WorldCup98 files contain 81,396 and 125,300 observed minute rows, with chronological 70/30 partitions of 56,977/24,419 and 87,710/37,590. They omit 7,884 and ten calendar minutes. Gap filtering leaves 24,390 NASA and 37,590 WorldCup eligible targets; missing traffic is not asserted to be zero.
+
+The NASA notebook fits linear Prophet growth and the WorldCup notebook fits flat growth. They share a changepoint prior of 5.1 and seasonality prior of 30, with Fourier orders of 50 for daily and 20 for weekly seasonality. Yearly seasonality is disabled. In both notebooks, one residual enters two 50-unit LSTM layers and a linear output layer. Training uses Adam and MSE, with batches of 16 and a validation fraction of 0.2. The notebooks allow 20 epochs and the paper reports 50. In our four faithful fits, the five-epoch patience rule stopped training at epoch six and restored the first epoch's weights. We ran two fits per trace on an Intel i7-1255U using Python 3.12.14, TensorFlow 2.17, Keras 3.4.1 and Prophet 1.1.5.
+
+Consider a residual from row $i$. The released notebook uses it to predict row $i+1$, then puts that prediction back on row $i$. The final row has no aligned prediction and is filled with its observed residual, yielding an exact final prediction. In NASA, the scaler sees all residuals. In WorldCup, the count scaler is fitted before the split. We keep those details in the faithful runs. The causal implementation moves the prediction to its target row, drops the final-row fallback, excludes targets across gaps and fits the transforms on the early neural training prefix. Random states are fixed to 42. Prophet fits the full outer training period, so neural validation uses residuals conditional on that Prophet fit. Outer-test observations stay outside all fitting.
+
+
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{3pt}
+\caption{Forecast RMSE. Faithful means use full released tests; causal NASA excludes 29 gap targets. WorldCup is displayed on the common author scale after causal fitting.}\label{tab:baseline}
+\savebox{\databox}{%
+\begin{tabular}{lrrr}\toprule
+Trace & Published & Faithful & Causal\\\midrule
+NASA & 7.990 & 8.02163 & 14.2902\\
+WorldCup & 0.003358 & 0.00337950 & 0.00388174\\
+\bottomrule\end{tabular}
+}
+\ifdim\wd\databox>\columnwidth\relax\resizebox{\columnwidth}{!}{\usebox{\databox}}\else\usebox{\databox}\fi
+\end{table}
+
+
+Table~\ref{tab:baseline} summarizes the forecasting comparison. On common NASA targets, faithful mean RMSE is 8.01251. The causal hybrid has RMSE 14.2902, below persistence at 16.3871. On WorldCup the raw-count comparison reverses: 890.5685 for the causal hybrid and 762.7463 for persistence. A hybrid that helps on one trace can therefore add forecasting error on another. The correction changes alignment, scaling and gap handling together. The trace study cannot attribute the error change to a single correction or establish a benefit for the live controller.
+
+For the historical bound analysis, we reuse saved causal forecasts and do not retrain the predictors. We take the first 20\% of eligible outer-test targets as a new calibration prefix: 4,878 NASA observations and 7,518 WorldCup observations. This leaves 19,512 and 30,072 targets for evaluation. The static correction uses the prefix's upper-error quantile. The adaptive correction starts from its last forty errors and updates after each new outcome. This analysis measures how often the demand stays below an upper bound; it does not test application response time.
+
+At a nominal 90\%, the historical adaptive demand bounds covered 90.02\% of NASA and 90.33\% of WorldCup targets. Static coverage was 89.74\% and 96.87\%, respectively; point coverage was 57.52\% and 78.87\%. These corrections leave the saved point forecasts unchanged, so they do not improve point RMSE or establish request-level compliance.
+
 \section{Reproducibility}
 The public artifact contains the forecasting source snapshot and inputs, saved predictions, development profiles, live request traces, replica samples and frozen experiment protocols. The primary protocol records the seeds, workload schedules, controller settings and source hashes. The reserve-matched cohort has its own protocol because it was added later.
 
