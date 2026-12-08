@@ -16,4 +16,20 @@ The [original Overleaf manuscript](https://www.overleaf.com/project/6aa02e6f2330
 3. Review threshold sensitivity and the already observed startup-delay trade-off. Both controllers met the SLO on abrupt load. Under sustained overload neither met the trial SLO, although the guarded policy recovered sooner.
 4. Settle the headline once the new results are available. An affirmative claim that the reserve matters more would require evidence that separates replica floor effects from controller effects.
 
-The first review PDF records the existing results and the frozen plan. The expanded campaign and threshold sensitivity require completed, audited live trials before they can support a manuscript claim.
+The expanded campaign is complete. All 72 trials passed protocol validation.
+
+## Completed results
+
+| Comparison | Observed result | Paired 95% seed-block interval and sign-flip test |
+| --- | --- | --- |
+| Matched floor, SLO pass rate | HPA 19/28, guarded control 18/28 | HPA minus guarded +3.57 pp, CI [−17.86, 17.86], p = 1.000 |
+| Matched floor, mean trial violations | HPA 3.29%, guarded control 2.98% | +0.305 pp, CI [−0.641, 1.263], p = 0.609 |
+| Matched floor, desired allocation | HPA 19.03, guarded control 28.36 pod-minutes | −9.33 pod-minutes, CI [−9.60, −9.10], p = 0.016. Relative reduction 32.9%, CI [32.3%, 33.6%]. |
+| 0.8C vs. C | Same SLO pass counts across eight pairs | Violations −3.03 pp, CI [−13.69, 4.40], p = 0.875. Allocation +0.28 pod-minutes, CI [0.10, 0.46], p = 0.125. |
+| 1.2C vs. C | Same SLO pass counts across eight pairs | Violations −6.02 pp, CI [−18.41, 0.75], p = 0.625. Allocation −0.21 pod-minutes, CI [−0.32, −0.13], p = 0.125. |
+
+On the sustained workload, HPA passed zero of seven trials and guarded control passed one. In the four-seed sensitivity subset all three thresholds passed every abrupt trial and missed every sustained trial. Discuss the allocation saving as the clearest finding. The wide SLO intervals leave room for meaningful differences.
+
+## Declarations
+
+The review copy adds the supplied funding and conflict statements, describes the testbed and aggregate traces in the ethics statement, and links the publicly available evidence. B.H. is credited for supervision, project administration, manuscript review and improvements. Confirm the exact CRediT roles for A.M. and F.A. before submission.

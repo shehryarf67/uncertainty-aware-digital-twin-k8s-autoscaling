@@ -15,11 +15,11 @@
   "displayed_ablation_equality_verified": true,
   "all_table_cells_equations_plot_coordinates_and_bibliography_preserved": false,
   "citations_resolve": 33,
-  "source_sha256": "d9f661b64b3f7b53a144120aba7065bf6fd534e01fb42e8bac6e4fa5eadae30f",
-  "pdf_sha256": "2be1bdb4ca76ef0c44dd451dd7a7d40af1766faade03582f3d8247763013e893",
+  "source_sha256": "42af337d95d8b051ef94829e78c29e87002e9fe5dfad0bca0d72b6467d80a989",
+  "pdf_sha256": "cc434ea4f8219c58625283d55cf6ba77d485902950fc796cef0b134c1bc5ebe4",
   "pages": 11,
   "overleaf_compile_errors": 0,
-  "scope": "Separate matched-reserve meeting draft; expanded live results pending",
+  "scope": "Separate matched-reserve review copy with completed live results and declarations",
   "matched_startup_delay": {
     "valid_trials": 33,
     "valid_requests": 91080,
@@ -32,5 +32,12 @@
   "final_table_count": 6,
   "all_visuals_referenced": true,
   "related_work_comparison_studies": 7,
-  "expanded_experiment_status": "running"
+  "expanded_experiment_status": "audited",
+  "expanded_live": {
+    "valid_trials": 72,
+    "matched_pairs": 28,
+    "sensitivity_trials": 16,
+    "evidence_archive": "Review/expanded-live-evidence.tar.gz",
+    "evidence_sha256": "01d6f67f538b2f036a73bb6b67d955c485ac98d787ff5d3d565cee82a05eebeb"
+  }
 }
