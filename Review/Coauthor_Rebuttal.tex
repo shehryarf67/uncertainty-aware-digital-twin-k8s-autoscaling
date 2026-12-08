@@ -1,0 +1,56 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=21mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\Large\bfseries Response to the co-author's review\par}
+\vspace{5pt}
+{\large Does the Reserve Matter More Than the Controller? A Matched Evaluation of Kubernetes Autoscaling\par}
+\vspace{4pt}
+Shehryar Faisal, Abdul Mahid, Basharat Hussain, and Farhan Aadil
+\end{center}
+Thank you for the comments on the manuscript. We address each point below and identify where the changes appear in the revised copy. All 72 new live trials passed protocol validation.
+\section*{1. Reframe the contribution around the matched reserve}
+\textit{Lead with the matched-floor finding and treat the earlier unequal-floor comparison as motivation.}
+
+\textbf{Response.} We revised the title to ask whether the reserve matters more than the controller. The expanded experiment found that CPU HPA used 32.9\% fewer desired pod-minutes with the same eight-replica floor (95\% confidence interval [32.3\%, 33.6\%]). The earlier 39.1\% saving applies to the nine exploratory pairs. Because the original unequal-floor and exploratory cohorts used different seeds, and the expanded experiment holds the floor fixed, the evidence supports matching the reserve before comparing controllers. The title leaves the relative causal importance of reserve and controller logic open.
+
+\textbf{Changes in the manuscript.} Title, Abstract, Introduction, Discussion and Limitations, and Conclusion.
+
+\section*{2. Expand the live matched-floor experiment}
+\textit{Increase the matched comparison to at least 50 trials with more seeds and workloads. Report paired tests and confidence intervals.}
+
+\textbf{Response.} We completed 56 live K3s trials in 28 pairs across seven new seeds and four workloads. Both policies started with eight ready replicas, used bounds of 8--16 and had a five-second configured startup delay. The matched trials covered 125,034 requests. HPA passed the service-level objective (SLO) in 19 of 28 trials and guarded control in 18 of 28. The paired HPA-minus-guarded pass-rate difference was +3.57 percentage points (95\% CI [-17.86, 17.86], p = 1.000). Mean trial violations differed by +0.305 percentage points (95\% CI [-0.641, 1.263], p = 0.609). The allocation difference was -9.33 desired pod-minutes (95\% CI [-9.60, -9.10], p = 0.016). We resampled seed blocks for the intervals and used two-sided paired sign-flip tests. The SLO interval leaves room for meaningful differences.
+
+\textbf{Changes in the manuscript.} Sections 5.2 and 6.3 and Table 2. Appendix B points to the frozen protocol, raw logs and replay script.
+
+\section*{3. Separate the Prophet–LSTM reproduction}
+\textit{Integrate the forecast into live control or move the reproduction to an appendix and explain its role.}
+
+\textbf{Response.} We moved the historical Prophet--LSTM reproduction and trace coverage analysis to Appendix A. The live controller continues to use recent request counts. The separate live figure of 150 of 195 covered forecasts (76.9\%) stays in the results and measures demand-bound coverage. The service-level objective measures successful requests within 500 ms.
+
+\textbf{Changes in the manuscript.} Appendix A, Related Work, and Section 6.1.
+
+\newpage
+\section*{4. Test sensitivity to the capacity threshold}
+\textit{Vary the calibrated capacity threshold C by \(\pm\)20\% and report SLO and allocation effects.}
+
+\textbf{Response.} We completed 16 additional live trials with 0.8C and 1.2C, matched to nominal-C runs across four seeds and two workloads. Every threshold passed four of four abrupt trials and zero of four sustained trials. Relative to nominal C, pooled mean violation changes were -3.03 percentage points at 0.8C (95\% CI [-13.69, 4.40]) and -6.02 at 1.2C (95\% CI [-18.41, 0.75]). Desired allocation changed by +0.28 pod-minutes (95\% CI [0.10, 0.46]) and -0.21 (95\% CI [-0.32, -0.13]), respectively. The four seed blocks and wide violation intervals limit the robustness claim.
+
+\textbf{Changes in the manuscript.} Sections 5.2 and 6.3, Table 2, and Conclusion. Appendix B links the audit evidence.
+
+\section*{5. Add declarations and highlight our table results}
+\textit{Add the requested declarations, identify contributions by initials and bold the authors' own results.}
+
+\textbf{Response.} We added author contributions, FRSG-26 funding, an ethics statement for the software testbed and aggregate traces, a data availability statement linking the public evidence, and a conflicts declaration. B.H. is credited for supervision, project administration, and manuscript review and improvements. Specific roles for A.M. and F.A. await author confirmation. Our measured and reproduced values are bold in the results tables. Published reference values remain in regular weight.
+
+\textbf{Changes in the manuscript.} Declarations after the Conclusion, results Tables 2--5, and the forecast comparison in Table 6.
+
+\vspace{6pt}
+\href{https://www.overleaf.com/project/6b1677514e11bd4b791aae61}{Revised manuscript}
+\quad\textbar\quad
+\href{https://github.com/shehryarf67/uncertainty-aware-digital-twin-k8s-autoscaling/tree/bf3c8b065ee778155a86ce0bbcb753bc027454f3/Review}{Experimental evidence}
+\end{document}
