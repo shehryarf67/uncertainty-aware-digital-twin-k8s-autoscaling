@@ -1,0 +1,78 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=21mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\Large\bfseries Response to Dr.\ Sheraz's Review\par}
+\vspace{5pt}
+Matching Replica Reserves in Kubernetes Autoscaling\\
+A Single-Host Comparison of CPU HPA and Guarded Control
+\end{center}
+Thank you for the detailed review. We revised the manuscript around the completed matched-floor campaign. Below we distinguish changes supported by the archived experiments from the additional experiments needed before submission.
+\section*{T1. Matched-floor comparison and confounding}
+\textbf{Response.} We made the frozen 56-trial cohort the main comparison. Across 28 pairs with the same eight-replica floor, HPA passed 19 trials and guarded control 18. HPA used 32.9\% fewer desired pod-minutes (95\% CI 32.3--33.6\%). The paired SLO difference remains uncertain. We treat the earlier unequal-floor runs as diagnostic. Fixed-eight, fixed-twelve and tuned HPA/KEDA runs remain open.
+
+\textbf{Manuscript locations.} Title, Abstract, Experimental Design and Results.
+
+\section*{T2. Strength of the baselines}
+\textbf{Response.} The original dual policy is now described as an internal diagnostic. Its latency margin alone made the feasibility check fail in 12 of 48 pilot decisions. The main comparator is native CPU HPA at its recorded 70\% target. A live published adaptive controller and a tuning sweep are still needed for a wider comparison.
+
+\textbf{Manuscript locations.} Initial Controller Diagnosis, Experimental Design and Related Work.
+
+\section*{T3. Trial duration and deployment realism}
+\textbf{Response.} We state that the 128-second window gives native HPA limited time to collect metrics and reconcile, and that a shared CPU may make replica capacity nonlinear. The five- and 24-second startup settings are configured delays. The record contains no multi-node measurements, long trace replay, realistic application benchmark or node-level contention telemetry.
+
+\textbf{Manuscript locations.} Discussion and Limitations and Matched Startup-Delay Trials.
+
+\section*{T4. Design-on-test and parameter sensitivity}
+\textbf{Response.} We distinguish the exploratory cohort designed after early outcomes from the later frozen seven-seed cohort. The latter reused several workloads and the same service. We report 16 additional threshold trials at 0.8C and 1.2C. The data do not independently vary headroom, cap, the two-replica increment or the floor. An independently held-out service and prospective evaluation remain open.
+
+\textbf{Manuscript locations.} Experimental Design and Expanded Matched-Floor and Threshold Results.
+
+\newpage
+\section*{T5. Replication, multiplicity and retries}
+\textbf{Response.} We identify the seven seed blocks as the resampling unit. Seeds affect trial order and within-cycle timing on four fixed schedules. We report paired intervals and post-hoc Holm correction across the three pooled endpoints. Adjusted p is 0.047 for desired allocation and 1.000 for both SLO endpoints. The 72 expanded trials passed validation. The earlier retry and replacement are disclosed separately. Exact attainment bounds for independent stochastic workloads remain open because the current runs cover a fixed schedule suite.
+
+\textbf{Manuscript locations.} Experimental Design and Results.
+
+\section*{T6. Forecast coverage and component validation}
+\textbf{Response.} The live bound covered 150 of 195 matured forecasts (76.9\%). Its correction is the maximum recent error when its buffer holds up to forty values, and the study cannot establish the cause of individual misses. The isotonic mapping uses measured CPU cost in the validation block and serves as a diagnostic. We make no component-level compliance claim. The requested live ablations remain open.
+
+\textbf{Manuscript locations.} Controller Revision, Live Demand-Bound Coverage and Development Capacity Checks.
+
+\section*{T7. Allocation measures}
+\textbf{Response.} We integrated sampled ready counts in the 56 matched trials. HPA and guarded control averaged 18.58 and 26.90 sampled ready pod-minutes. Applying sixteen ready pods to both unobserved window edges gives 18.80 and 27.11, respectively. The evidence archive includes the replay script and workload summaries. CPU consumption, throttling and a multi-reserve Pareto analysis remain open.
+
+\textbf{Manuscript locations.} Secondary Allocation Diagnostics, Discussion and Reproducibility.
+
+\section*{T8. Forecast reproduction scope}
+\textbf{Response.} The historical Prophet--LSTM analysis remains in an appendix and is identified as separate from live control. It retains the two-fit scope, early-stopping behavior and mixed results against persistence. We draw no live scaling conclusion from it. Additional training seeds and forecast uncertainty estimates remain open.
+
+\textbf{Manuscript locations.} Related Work and Appendix A.
+
+\newpage
+\section*{S1. Contribution and novelty}
+\textbf{Response.} The contribution is the matched-reserve evaluation and diagnosis of the margin-driven feasibility failure. The related-work discussion describes the different roles of SATA's target adjustment and K-AGRUED's prediction. We do not claim priority for reserves or superiority over those systems.
+
+\textbf{Manuscript locations.} Introduction and Related Work.
+
+\section*{S2. Title and terminology}
+\textbf{Response.} We use the title `Matching Replica Reserves in Kubernetes Autoscaling: A Single-Host Comparison of CPU HPA and Guarded Control.' The title and conclusions describe the observed comparison. The body identifies the short-horizon demand rule and the diagnostic role of the response curve.
+
+\textbf{Manuscript locations.} Title, Abstract, Controller Revision and Conclusion.
+
+\section*{S3. Single evidence chain}
+\textbf{Response.} The main question now concerns the observed allocation and SLO trade-off under equal replica bounds. The expanded comparison leads Experimental Design and Results. The earlier unequal-floor cohort is secondary, while trace forecasting and the simulation are in appendices.
+
+\textbf{Manuscript locations.} Introduction, Experimental Design, Results and Appendices A--B.
+
+\section*{S4. Special-issue scope}
+\textbf{Response.} We limit inference to a synthetic CPU-bound endpoint on a local single-host K3s cluster. A multi-node or edge/IoT deployment and a realistic application are open validation work.
+
+\textbf{Manuscript locations.} Title and Discussion and Limitations.
+
+Submission status. This revision addresses the framing, reporting and analysis issues listed above. The requested stronger baselines, longer multi-node evaluation, held-out services, and live component ablations remain open.
+\end{document}
