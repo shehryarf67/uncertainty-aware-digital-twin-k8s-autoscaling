@@ -1,0 +1,1320 @@
+{
+  "frozen_utc": "2026-12-10T07:54:23.051294+00:00",
+  "protocol": {
+    "initial_replicas": 8,
+    "replica_limit": 16,
+    "slo": {
+      "status": 200,
+      "latency_ms": 500,
+      "minimum_request_compliance": 0.99
+    },
+    "timing_validity": {
+      "max_dispatch_delay_ms": 500,
+      "max_sampler_gap_seconds": 3,
+      "max_decision_lateness_seconds": 1
+    },
+    "scenarios": {
+      "sustained_continuous-3011": {
+        "active_seconds": 8,
+        "rates": [
+          6,
+          6,
+          8,
+          17,
+          65,
+          54,
+          56,
+          65,
+          60,
+          68,
+          33,
+          32,
+          17,
+          12,
+          7,
+          5
+        ],
+        "units": [
+          1,
+          1,
+          1,
+          1,
+          1.4,
+          1.4,
+          1.4,
+          1.4,
+          1.4,
+          1.4,
+          1.4,
+          1.4,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "abrupt_batch-3011": {
+        "active_seconds": 5,
+        "rates": [
+          5,
+          5,
+          5,
+          5,
+          42,
+          37,
+          36,
+          8,
+          7,
+          9,
+          26,
+          27,
+          32,
+          5,
+          6,
+          6
+        ],
+        "units": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1.6,
+          1.6,
+          1.6,
+          1,
+          1,
+          1
+        ]
+      },
+      "abrupt_batch-3037": {
+        "active_seconds": 5,
+        "rates": [
+          4,
+          5,
+          5,
+          5,
+          45,
+          34,
+          38,
+          7,
+          8,
+          7,
+          28,
+          26,
+          27,
+          5,
+          5,
+          4
+        ],
+        "units": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1.6,
+          1.6,
+          1.6,
+          1,
+          1,
+          1
+        ]
+      },
+      "sustained_continuous-3037": {
+        "active_seconds": 8,
+        "rates": [
+          7,
+          7,
+          10,
+          13,
+          56,
+          55,
+          53,
+          53,
+          68,
+          55,
+          38,
+          38,
+          20,
+          12,
+          8,
+          6
+        ],
+        "units": [
+          1,
+          1,
+          1,
+          1,
+          1.4,
+          1.4,
+          1.4,
+          1.4,
+          1.4,
+          1.4,
+          1.4,
+          1.4,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "sustained_continuous-3061": {
+        "active_seconds": 8,
+        "rates": [
+          6,
+          5,
+          9,
+          14,
+          67,
+          67,
+          58,
+          65,
+          55,
+          69,
+          38,
+          35,
+          20,
+          14,
+          9,
+          5
+        ],
+        "units": [
+          1,
+          1,
+          1,
+          1,
+          1.4,
+          1.4,
+          1.4,
+          1.4,
+          1.4,
+          1.4,
+          1.4,
+          1.4,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "abrupt_batch-3061": {
+        "active_seconds": 5,
+        "rates": [
+          5,
+          4,
+          5,
+          4,
+          35,
+          34,
+          36,
+          9,
+          8,
+          9,
+          32,
+          28,
+          27,
+          5,
+          5,
+          6
+        ],
+        "units": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1.6,
+          1.6,
+          1.6,
+          1,
+          1,
+          1
+        ]
+      },
+      "abrupt_batch-3083": {
+        "active_seconds": 5,
+        "rates": [
+          5,
+          5,
+          5,
+          4,
+          41,
+          45,
+          38,
+          7,
+          7,
+          8,
+          30,
+          27,
+          31,
+          6,
+          5,
+          5
+        ],
+        "units": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1.6,
+          1.6,
+          1.6,
+          1,
+          1,
+          1
+        ]
+      },
+      "sustained_continuous-3083": {
+        "active_seconds": 8,
+        "rates": [
+          6,
+          7,
+          10,
+          16,
+          59,
+          65,
+          59,
+          66,
+          64,
+          68,
+          42,
+          34,
+          18,
+          13,
+          7,
+          5
+        ],
+        "units": [
+          1,
+          1,
+          1,
+          1,
+          1.4,
+          1.4,
+          1.4,
+          1.4,
+          1.4,
+          1.4,
+          1.4,
+          1.4,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "sustained_continuous-3109": {
+        "active_seconds": 8,
+        "rates": [
+          7,
+          6,
+          9,
+          15,
+          58,
+          62,
+          60,
+          51,
+          63,
+          55,
+          40,
+          43,
+          21,
+          11,
+          7,
+          5
+        ],
+        "units": [
+          1,
+          1,
+          1,
+          1,
+          1.4,
+          1.4,
+          1.4,
+          1.4,
+          1.4,
+          1.4,
+          1.4,
+          1.4,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "abrupt_batch-3109": {
+        "active_seconds": 5,
+        "rates": [
+          4,
+          4,
+          4,
+          5,
+          44,
+          35,
+          40,
+          8,
+          8,
+          8,
+          29,
+          30,
+          27,
+          6,
+          6,
+          5
+        ],
+        "units": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1.6,
+          1.6,
+          1.6,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    "plan": [
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3011",
+        "seed": 3011,
+        "policy": "hpa55"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3011",
+        "seed": 3011,
+        "policy": "guarded"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3011",
+        "seed": 3011,
+        "policy": "hpa70"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3011",
+        "seed": 3011,
+        "policy": "no_readiness"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3011",
+        "seed": 3011,
+        "policy": "hpa70_slowdown"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3011",
+        "seed": 3011,
+        "policy": "no_hold"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3011",
+        "seed": 3011,
+        "policy": "no_margin"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3011",
+        "seed": 3011,
+        "policy": "fixed12"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3011",
+        "seed": 3011,
+        "policy": "hpa70_floor4"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3011",
+        "seed": 3011,
+        "policy": "fixed8"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3011",
+        "seed": 3011,
+        "policy": "no_pressure"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3011",
+        "seed": 3011,
+        "policy": "no_lead_tracking"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3011",
+        "seed": 3011,
+        "policy": "no_buffer_replicas"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3011",
+        "seed": 3011,
+        "policy": "one_cycle"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3011",
+        "seed": 3011,
+        "policy": "fixed12"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3011",
+        "seed": 3011,
+        "policy": "hpa70"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3011",
+        "seed": 3011,
+        "policy": "no_readiness"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3011",
+        "seed": 3011,
+        "policy": "no_margin"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3011",
+        "seed": 3011,
+        "policy": "no_lead_tracking"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3011",
+        "seed": 3011,
+        "policy": "no_pressure"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3011",
+        "seed": 3011,
+        "policy": "hpa55"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3011",
+        "seed": 3011,
+        "policy": "guarded"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3011",
+        "seed": 3011,
+        "policy": "hpa70_floor4"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3011",
+        "seed": 3011,
+        "policy": "one_cycle"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3011",
+        "seed": 3011,
+        "policy": "hpa70_slowdown"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3011",
+        "seed": 3011,
+        "policy": "fixed8"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3011",
+        "seed": 3011,
+        "policy": "no_buffer_replicas"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3011",
+        "seed": 3011,
+        "policy": "no_hold"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3037",
+        "seed": 3037,
+        "policy": "no_pressure"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3037",
+        "seed": 3037,
+        "policy": "guarded"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3037",
+        "seed": 3037,
+        "policy": "fixed8"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3037",
+        "seed": 3037,
+        "policy": "no_readiness"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3037",
+        "seed": 3037,
+        "policy": "one_cycle"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3037",
+        "seed": 3037,
+        "policy": "no_lead_tracking"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3037",
+        "seed": 3037,
+        "policy": "hpa70"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3037",
+        "seed": 3037,
+        "policy": "no_buffer_replicas"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3037",
+        "seed": 3037,
+        "policy": "hpa70_slowdown"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3037",
+        "seed": 3037,
+        "policy": "no_margin"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3037",
+        "seed": 3037,
+        "policy": "hpa55"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3037",
+        "seed": 3037,
+        "policy": "hpa70_floor4"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3037",
+        "seed": 3037,
+        "policy": "no_hold"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3037",
+        "seed": 3037,
+        "policy": "fixed12"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3037",
+        "seed": 3037,
+        "policy": "hpa70_floor4"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3037",
+        "seed": 3037,
+        "policy": "guarded"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3037",
+        "seed": 3037,
+        "policy": "one_cycle"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3037",
+        "seed": 3037,
+        "policy": "fixed8"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3037",
+        "seed": 3037,
+        "policy": "no_hold"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3037",
+        "seed": 3037,
+        "policy": "no_margin"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3037",
+        "seed": 3037,
+        "policy": "no_buffer_replicas"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3037",
+        "seed": 3037,
+        "policy": "hpa70_slowdown"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3037",
+        "seed": 3037,
+        "policy": "fixed12"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3037",
+        "seed": 3037,
+        "policy": "no_lead_tracking"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3037",
+        "seed": 3037,
+        "policy": "hpa70"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3037",
+        "seed": 3037,
+        "policy": "hpa55"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3037",
+        "seed": 3037,
+        "policy": "no_pressure"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3037",
+        "seed": 3037,
+        "policy": "no_readiness"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3061",
+        "seed": 3061,
+        "policy": "no_readiness"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3061",
+        "seed": 3061,
+        "policy": "hpa70_slowdown"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3061",
+        "seed": 3061,
+        "policy": "guarded"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3061",
+        "seed": 3061,
+        "policy": "fixed12"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3061",
+        "seed": 3061,
+        "policy": "hpa70_floor4"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3061",
+        "seed": 3061,
+        "policy": "hpa70"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3061",
+        "seed": 3061,
+        "policy": "no_margin"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3061",
+        "seed": 3061,
+        "policy": "no_hold"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3061",
+        "seed": 3061,
+        "policy": "one_cycle"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3061",
+        "seed": 3061,
+        "policy": "no_buffer_replicas"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3061",
+        "seed": 3061,
+        "policy": "fixed8"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3061",
+        "seed": 3061,
+        "policy": "no_pressure"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3061",
+        "seed": 3061,
+        "policy": "no_lead_tracking"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3061",
+        "seed": 3061,
+        "policy": "hpa55"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3061",
+        "seed": 3061,
+        "policy": "no_margin"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3061",
+        "seed": 3061,
+        "policy": "no_lead_tracking"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3061",
+        "seed": 3061,
+        "policy": "hpa70"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3061",
+        "seed": 3061,
+        "policy": "no_buffer_replicas"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3061",
+        "seed": 3061,
+        "policy": "one_cycle"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3061",
+        "seed": 3061,
+        "policy": "no_pressure"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3061",
+        "seed": 3061,
+        "policy": "hpa70_slowdown"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3061",
+        "seed": 3061,
+        "policy": "hpa70_floor4"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3061",
+        "seed": 3061,
+        "policy": "no_hold"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3061",
+        "seed": 3061,
+        "policy": "hpa55"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3061",
+        "seed": 3061,
+        "policy": "guarded"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3061",
+        "seed": 3061,
+        "policy": "no_readiness"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3061",
+        "seed": 3061,
+        "policy": "fixed12"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3061",
+        "seed": 3061,
+        "policy": "fixed8"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3083",
+        "seed": 3083,
+        "policy": "no_hold"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3083",
+        "seed": 3083,
+        "policy": "hpa70_floor4"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3083",
+        "seed": 3083,
+        "policy": "hpa70"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3083",
+        "seed": 3083,
+        "policy": "no_margin"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3083",
+        "seed": 3083,
+        "policy": "no_pressure"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3083",
+        "seed": 3083,
+        "policy": "hpa70_slowdown"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3083",
+        "seed": 3083,
+        "policy": "guarded"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3083",
+        "seed": 3083,
+        "policy": "no_buffer_replicas"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3083",
+        "seed": 3083,
+        "policy": "fixed12"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3083",
+        "seed": 3083,
+        "policy": "one_cycle"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3083",
+        "seed": 3083,
+        "policy": "no_lead_tracking"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3083",
+        "seed": 3083,
+        "policy": "hpa55"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3083",
+        "seed": 3083,
+        "policy": "no_readiness"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3083",
+        "seed": 3083,
+        "policy": "fixed8"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3083",
+        "seed": 3083,
+        "policy": "no_readiness"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3083",
+        "seed": 3083,
+        "policy": "guarded"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3083",
+        "seed": 3083,
+        "policy": "fixed8"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3083",
+        "seed": 3083,
+        "policy": "hpa70_floor4"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3083",
+        "seed": 3083,
+        "policy": "fixed12"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3083",
+        "seed": 3083,
+        "policy": "no_lead_tracking"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3083",
+        "seed": 3083,
+        "policy": "no_margin"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3083",
+        "seed": 3083,
+        "policy": "no_pressure"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3083",
+        "seed": 3083,
+        "policy": "hpa70"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3083",
+        "seed": 3083,
+        "policy": "hpa55"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3083",
+        "seed": 3083,
+        "policy": "one_cycle"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3083",
+        "seed": 3083,
+        "policy": "no_hold"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3083",
+        "seed": 3083,
+        "policy": "no_buffer_replicas"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3083",
+        "seed": 3083,
+        "policy": "hpa70_slowdown"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3109",
+        "seed": 3109,
+        "policy": "guarded"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3109",
+        "seed": 3109,
+        "policy": "hpa70_slowdown"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3109",
+        "seed": 3109,
+        "policy": "hpa70_floor4"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3109",
+        "seed": 3109,
+        "policy": "no_margin"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3109",
+        "seed": 3109,
+        "policy": "hpa55"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3109",
+        "seed": 3109,
+        "policy": "no_lead_tracking"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3109",
+        "seed": 3109,
+        "policy": "fixed8"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3109",
+        "seed": 3109,
+        "policy": "fixed12"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3109",
+        "seed": 3109,
+        "policy": "one_cycle"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3109",
+        "seed": 3109,
+        "policy": "no_readiness"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3109",
+        "seed": 3109,
+        "policy": "no_buffer_replicas"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3109",
+        "seed": 3109,
+        "policy": "no_hold"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3109",
+        "seed": 3109,
+        "policy": "no_pressure"
+      },
+      {
+        "workload": "sustained_continuous",
+        "scenario": "sustained_continuous-3109",
+        "seed": 3109,
+        "policy": "hpa70"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3109",
+        "seed": 3109,
+        "policy": "no_readiness"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3109",
+        "seed": 3109,
+        "policy": "fixed12"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3109",
+        "seed": 3109,
+        "policy": "no_margin"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3109",
+        "seed": 3109,
+        "policy": "no_hold"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3109",
+        "seed": 3109,
+        "policy": "hpa70_slowdown"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3109",
+        "seed": 3109,
+        "policy": "no_pressure"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3109",
+        "seed": 3109,
+        "policy": "hpa70_floor4"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3109",
+        "seed": 3109,
+        "policy": "guarded"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3109",
+        "seed": 3109,
+        "policy": "one_cycle"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3109",
+        "seed": 3109,
+        "policy": "no_lead_tracking"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3109",
+        "seed": 3109,
+        "policy": "no_buffer_replicas"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3109",
+        "seed": 3109,
+        "policy": "hpa55"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3109",
+        "seed": 3109,
+        "policy": "hpa70"
+      },
+      {
+        "workload": "abrupt_batch",
+        "scenario": "abrupt_batch-3109",
+        "seed": 3109,
+        "policy": "fixed8"
+      }
+    ],
+    "startup_delay_seconds": 5,
+    "hpa_settings": {
+      "hpa70": [
+        70,
+        24,
+        8
+      ],
+      "hpa55": [
+        55,
+        24,
+        8
+      ],
+      "hpa70_slowdown": [
+        70,
+        60,
+        8
+      ],
+      "hpa70_floor4": [
+        70,
+        24,
+        4
+      ]
+    },
+    "fixed_replica_counts": {
+      "fixed8": 8,
+      "fixed12": 12
+    },
+    "ablations": {
+      "no_margin": [
+        "upper=point+margin",
+        "margin=0.;upper=point"
+      ],
+      "one_cycle": [
+        "horizon=max(2,min(6,math.ceil(self.startup/self.period)+1))",
+        "horizon=1"
+      ],
+      "no_pressure": [
+        "self.safe_work*self.factor",
+        "self.safe_work"
+      ],
+      "no_hold": [
+        "self.emergency_hold=3",
+        "self.emergency_hold=0"
+      ],
+      "no_buffer_replicas": [
+        "self.safe_work*self.factor))+2",
+        "self.safe_work*self.factor))"
+      ],
+      "no_readiness": [
+        "self.down>=3 and ready>=current",
+        "self.down>=3"
+      ],
+      "no_lead_tracking": [
+        "if self.pending_scale is not None and ready>=self.pending_scale[1]:",
+        "if False:"
+      ]
+    },
+    "comparison_scope": "Single-host, short-window follow-up with randomized offered rates",
+    "retry_rule": "Retry timing-invalid attempts once; never retry an SLO miss.",
+    "source_sha256": {
+      "sheraz_followup/run.py": "9472dd8439d72cf6676f25d318d079720866d1f09ada6f9893006d1a57c1afe3",
+      "experiments.py": "78985f7e40fb6f0da9fc39b813a84bb13f4ea57c8faed728c88c4fb6204bd3b4",
+      "controller_v2.py": "b09ec39a367d071bee11511725be5313f9df651a80db77f30504731625582741",
+      "matched_expansion/protocol.json": "027aa3990f0f912ca6d3d082e3a3877f90fcedc31ad762b3768cf825f8f4a916",
+      "matched_expansion/run.py": "ab9225415de860d7a4733b6f2709194dc167662dd4d91b21f372feaa6bcf8c41",
+      "development-capacity-01/summary.json": "b404389ea71e7a95ce22799bd6569013d11f7564bec1f93dcf082839f491966a",
+      "development-capacity-02/summary.json": "7ef1c8e442cf051e5aa7353711331f6f86234d6c30ffa937226967c66ace6bd9",
+      "development-capacity-03/summary.json": "75fe6e8fa3b28f38f842f3977ce9427c4bacd2a64ef97dc59aebf9e5ab15cd1b"
+    }
+  }
+}
