@@ -343,6 +343,13 @@ Supplementary simulation results are reported in Appendix~\ref{app:simulation}.
 
 
 
+\subsection{Baseline, component and trace follow-up}
+A separate frozen short campaign crossed five seeds and two workloads with fourteen configurations, including fixed reserves, HPA CPU targets and live guarded component ablations. We retained \textbf{132 of 140 conditions}. Twenty-one attempts failed timing validation, leaving eight conditions without valid observations. Comparisons use only complete pairs.
+
+Under sustained load, fixed eight passed 0/5 trials, fixed twelve passed 2/4, and HPA at a four-replica floor passed 0/4. At the eight-replica floor, HPA at 70\% and guarded control each passed 1/5. Under abrupt load, removing the demand margin increased violations by 4.33 percentage points (five pairs, descriptive 95\% interval [0.11, 12.07], exact sign-flip $p=0.25$). The small samples and multiple comparisons limit component-level inference.
+
+We also replayed three 20-minute windows each from NASA-HTTP and WorldCup98. Within each window, we normalized minute counts by their median, scaled them to 22 requests/s and clipped rates to 6--60 requests/s. Guarded control and HPA at 55\% and 70\% CPU shared an eight-ready start, an 8--16 replica range and a configured 5-s startup delay. \textbf{All 18 trials met the SLO}. HPA at 70\% used \textbf{38.2\% fewer desired pod-minutes on NASA-HTTP and 23.6\% fewer on WorldCup98} than guarded control. Descriptive paired 95\% intervals were 32.1--41.4\% and 4.3--42.5\%, respectively (three pairs per trace, exact sign-flip $p=0.25$ for each allocation difference). These observations apply to the selected windows and the same single-node service.
+
 \section{Discussion and Limitations}
 \textbf{Pilot and primary capacity settings.} The pilot starts at one replica and can request up to six. In the primary study the adaptive policies begin at eight ready replicas and can request sixteen. We therefore use the rerun of the original dual policy under the larger ceiling when comparing it with the revision. That comparison measures the combined effect of the revised profile and control rules. The reserve and simulation ablations address individual rules under their own conditions.
 
@@ -352,9 +359,9 @@ Supplementary simulation results are reported in Appendix~\ref{app:simulation}.
 
 \textbf{Finite calibration and short trials.} The capacity threshold comes from twenty short blocks with one measurement per condition. We cannot estimate independent repeat variability from that profile. The selected safe point, 20\% headroom and ceiling may be sensitive to load and measurement noise. Five primary repetitions and three follow-up repetitions per workload offer limited evidence about rare failures. The live demand correction does not carry an exact distribution-free 99\% guarantee.
 
-\textbf{Transfer to other deployments.} All live runs used one synthetic CPU-bound endpoint on one WSL2 host. Native HPA has only 128 seconds per trial to sample metrics, reconcile and respond. Pods contend on the same CPU, so doubling replicas need not double capacity. The logs lack systematic node utilization, memory pressure and throttling measurements. Replica-time records how much capacity was requested or ready during the trial and cannot establish infrastructure cost. The simulation has its own queue and omits Kubernetes routing and CFS throttling. In that plant, neither the longer horizon nor the emergency rule changed compliance at the reported precision.
+\textbf{Transfer to other deployments.} All live runs used one synthetic CPU-bound endpoint on one WSL2 host. Native HPA has only 128 seconds per trial to sample metrics, reconcile and respond. Pods contend on the same CPU, so doubling replicas need not double capacity. The short runs lack systematic node utilization, memory pressure and throttling measurements. The longer follow-up logs sampled CPU, pod memory and available CFS counters. Replica-time records how much capacity was requested or ready during the trial and cannot establish infrastructure cost. The simulation has its own queue and omits Kubernetes routing and CFS throttling. In that plant, neither the longer horizon nor the emergency rule changed compliance at the reported precision.
 
-In the separate startup-delay campaign, guarded control recovered sooner under sustained load, even though neither policy passed the full-trial SLO in that campaign. The main comparison holds the replica floor fixed and does not isolate the effect of the floor or of individual rules. Longer trials on multiple nodes and comparisons with tuned HPA, fixed deployments and a published adaptive controller remain unverified.
+In the separate startup-delay campaign, guarded control recovered sooner under sustained load, even though neither policy passed the full-trial SLO in that campaign. The main comparison holds the replica floor fixed and does not isolate the effect of the floor or of individual rules. The follow-up adds fixed and HPA baseline checks on the same node. Multi-node operation and comparison with a published adaptive controller remain unverified.
 
 \section{Conclusion}
 In 28 matched live pairs, HPA passed 19 trials and guarded control passed 18. HPA requested 32.9\% fewer pod-minutes. The paired SLO interval is wide and both policies generally missed the objective on the sustained step. In the two-workload sensitivity subset, pass counts stayed the same at $0.8C$, nominal $C$ and $1.2C$. Replica bounds, startup delay, request outcomes and replica-time belong together in comparisons of these policies.
@@ -421,6 +428,8 @@ The 1000 rollouts supplement the preserved 350-rollout pilot. In simulation, rem
 The public artifact contains the forecasting source snapshot and inputs, saved predictions, development profiles, live request traces, replica samples and frozen experiment protocols. The primary protocol records the seeds, workload schedules, controller settings and source hashes. The reserve-matched cohort has its own protocol because it was added later.
 
 From \texttt{revision-20261114/}, use \texttt{analyze.py} to recompute request counts, HTTP failures, latency and timing checks for the initial campaign. \texttt{analyze\_followup.py} handles the exploratory matched cohort. \texttt{verify\_simulation.py} checks the shared inputs, the serialization repair and two replayed rollouts. \texttt{experiments.py} collects new observations on a configured cluster.
+
+For the baseline, ablation and trace follow-up, extract each archive under \path{Review/sheraz-followup/} into its own directory and pass that directory to \path{sheraz_followup/analyze.py}. The frozen plans and separate JSON summaries are included.
 
 The script \path{Review/recompute-primary-intervals.ps1} regenerates the individual and paired intervals directly from the initial trial scores.
 

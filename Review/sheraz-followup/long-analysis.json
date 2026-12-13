@@ -1,0 +1,336 @@
+{
+  "scheduled": 18,
+  "valid_trials": 18,
+  "invalid_attempts": 0,
+  "missing_conditions": [],
+  "paired_vs_guarded": {
+    "fifa": {
+      "hpa55": {
+        "pairs": 3,
+        "seeds": 3,
+        "first_mean_violation_pct": 0.0,
+        "second_mean_violation_pct": 0.17461664157119872,
+        "first_slo_passes": 3,
+        "second_slo_passes": 3,
+        "first_pod_minutes": 160.01415949195555,
+        "second_pod_minutes": 209.51294045712208,
+        "requests": 159712,
+        "first_allocation_saving_pct": 23.62564377034111,
+        "violation_pp": {
+          "first_minus_second": -0.17461664157119872,
+          "ci_95": [
+            -0.4287205487623024,
+            0.0
+          ],
+          "paired_sign_flip_p": 0.5
+        },
+        "slo_pass_fraction": {
+          "first_minus_second": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ],
+          "paired_sign_flip_p": 1.0
+        },
+        "pod_minutes": {
+          "first_minus_second": -49.4987809651665,
+          "ci_95": [
+            -118.26399378631666,
+            -7.226148715149492
+          ],
+          "paired_sign_flip_p": 0.25
+        },
+        "first_allocation_saving_ci_95": [
+          4.320796305288788,
+          42.49861995320351
+        ]
+      },
+      "hpa70": {
+        "pairs": 3,
+        "seeds": 3,
+        "first_mean_violation_pct": 0.0,
+        "second_mean_violation_pct": 0.17461664157119872,
+        "first_slo_passes": 3,
+        "second_slo_passes": 3,
+        "first_pod_minutes": 160.01394148351096,
+        "second_pod_minutes": 209.51294045712208,
+        "requests": 159712,
+        "first_allocation_saving_pct": 23.625747825223876,
+        "violation_pp": {
+          "first_minus_second": -0.17461664157119872,
+          "ci_95": [
+            -0.4287205487623024,
+            0.0
+          ],
+          "paired_sign_flip_p": 0.5
+        },
+        "slo_pass_fraction": {
+          "first_minus_second": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ],
+          "paired_sign_flip_p": 1.0
+        },
+        "pod_minutes": {
+          "first_minus_second": -49.4989989736111,
+          "ci_95": [
+            -118.26403194805039,
+            -7.222273606482844
+          ],
+          "paired_sign_flip_p": 0.25
+        },
+        "first_allocation_saving_ci_95": [
+          4.318479226597294,
+          42.49863366676896
+        ]
+      }
+    },
+    "nasa": {
+      "hpa55": {
+        "pairs": 3,
+        "seeds": 3,
+        "first_mean_violation_pct": 0.0,
+        "second_mean_violation_pct": 0.041500004962631384,
+        "first_slo_passes": 3,
+        "second_slo_passes": 3,
+        "first_pod_minutes": 161.6006640289446,
+        "second_pod_minutes": 261.1496141806109,
+        "requests": 176976,
+        "first_allocation_saving_pct": 38.11950879728978,
+        "violation_pp": {
+          "first_minus_second": -0.041500004962631384,
+          "ci_95": [
+            -0.11792452830188678,
+            0.0
+          ],
+          "paired_sign_flip_p": 0.5
+        },
+        "slo_pass_fraction": {
+          "first_minus_second": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ],
+          "paired_sign_flip_p": 1.0
+        },
+        "pod_minutes": {
+          "first_minus_second": -99.54895015166632,
+          "ci_95": [
+            -119.82001672560008,
+            -75.52598754006596
+          ],
+          "paired_sign_flip_p": 0.25
+        },
+        "first_allocation_saving_ci_95": [
+          32.065065924554716,
+          42.81798998764476
+        ]
+      },
+      "hpa70": {
+        "pairs": 3,
+        "seeds": 3,
+        "first_mean_violation_pct": 0.1555583604580317,
+        "second_mean_violation_pct": 0.041500004962631384,
+        "first_slo_passes": 3,
+        "second_slo_passes": 3,
+        "first_pod_minutes": 161.34881311531112,
+        "second_pod_minutes": 261.1496141806109,
+        "requests": 176976,
+        "first_allocation_saving_pct": 38.21594811787761,
+        "violation_pp": {
+          "first_minus_second": 0.11405835549540033,
+          "ci_95": [
+            -0.11482125124131082,
+            0.45699631772751176
+          ],
+          "paired_sign_flip_p": 1.0
+        },
+        "slo_pass_fraction": {
+          "first_minus_second": 0.0,
+          "ci_95": [
+            0.0,
+            0.0
+          ],
+          "paired_sign_flip_p": 1.0
+        },
+        "pod_minutes": {
+          "first_minus_second": -99.80080106529981,
+          "ci_95": [
+            -115.8169163064668,
+            -75.52677067699923
+          ],
+          "paired_sign_flip_p": 0.25
+        },
+        "first_allocation_saving_ci_95": [
+          32.06539841060635,
+          41.38747179585949
+        ]
+      }
+    }
+  },
+  "per_policy": {
+    "fifa": {
+      "guarded": {
+        "trials": 3,
+        "passes": 3,
+        "mean_violations_pct": 0.17461664157119872,
+        "mean_desired_pod_minutes": 209.51294045712206,
+        "mean_sampled_ready_pod_minutes": 205.8941922534333,
+        "requests": 79856
+      },
+      "hpa55": {
+        "trials": 3,
+        "passes": 3,
+        "mean_violations_pct": 0.0,
+        "mean_desired_pod_minutes": 160.01415949195555,
+        "mean_sampled_ready_pod_minutes": 159.8916694030222,
+        "requests": 79856
+      },
+      "hpa70": {
+        "trials": 3,
+        "passes": 3,
+        "mean_violations_pct": 0.0,
+        "mean_desired_pod_minutes": 160.01394148351096,
+        "mean_sampled_ready_pod_minutes": 159.90510527333333,
+        "requests": 79856
+      }
+    },
+    "nasa": {
+      "guarded": {
+        "trials": 3,
+        "passes": 3,
+        "mean_violations_pct": 0.041500004962631384,
+        "mean_desired_pod_minutes": 261.1496141806109,
+        "mean_sampled_ready_pod_minutes": 253.43799648908313,
+        "requests": 88488
+      },
+      "hpa55": {
+        "trials": 3,
+        "passes": 3,
+        "mean_violations_pct": 0.0,
+        "mean_desired_pod_minutes": 161.6006640289446,
+        "mean_sampled_ready_pod_minutes": 161.30800766213355,
+        "requests": 88488
+      },
+      "hpa70": {
+        "trials": 3,
+        "passes": 3,
+        "mean_violations_pct": 0.15555836045803173,
+        "mean_desired_pod_minutes": 161.34881311531112,
+        "mean_sampled_ready_pod_minutes": 161.01962480611118,
+        "requests": 88488
+      }
+    }
+  },
+  "telemetry": [
+    {
+      "path": "guarded/telemetry/fifa-1-guarded-attempt01.jsonl",
+      "samples": 36,
+      "valid_cpu_samples": 36,
+      "valid_throttling_samples": 36
+    },
+    {
+      "path": "guarded/telemetry/fifa-2-guarded-attempt01.jsonl",
+      "samples": 39,
+      "valid_cpu_samples": 39,
+      "valid_throttling_samples": 39
+    },
+    {
+      "path": "guarded/telemetry/fifa-3-guarded-attempt01.jsonl",
+      "samples": 39,
+      "valid_cpu_samples": 39,
+      "valid_throttling_samples": 39
+    },
+    {
+      "path": "guarded/telemetry/nasa-1-guarded-attempt01.jsonl",
+      "samples": 39,
+      "valid_cpu_samples": 39,
+      "valid_throttling_samples": 39
+    },
+    {
+      "path": "guarded/telemetry/nasa-2-guarded-attempt01.jsonl",
+      "samples": 50,
+      "valid_cpu_samples": 50,
+      "valid_throttling_samples": 50
+    },
+    {
+      "path": "guarded/telemetry/nasa-3-guarded-attempt01.jsonl",
+      "samples": 36,
+      "valid_cpu_samples": 36,
+      "valid_throttling_samples": 36
+    },
+    {
+      "path": "hpa55/telemetry/fifa-1-cpu_hpa-attempt01.jsonl",
+      "samples": 37,
+      "valid_cpu_samples": 37,
+      "valid_throttling_samples": 37
+    },
+    {
+      "path": "hpa55/telemetry/fifa-2-cpu_hpa-attempt01.jsonl",
+      "samples": 39,
+      "valid_cpu_samples": 39,
+      "valid_throttling_samples": 39
+    },
+    {
+      "path": "hpa55/telemetry/fifa-3-cpu_hpa-attempt01.jsonl",
+      "samples": 39,
+      "valid_cpu_samples": 39,
+      "valid_throttling_samples": 39
+    },
+    {
+      "path": "hpa55/telemetry/nasa-1-cpu_hpa-attempt01.jsonl",
+      "samples": 39,
+      "valid_cpu_samples": 39,
+      "valid_throttling_samples": 39
+    },
+    {
+      "path": "hpa55/telemetry/nasa-2-cpu_hpa-attempt01.jsonl",
+      "samples": 37,
+      "valid_cpu_samples": 37,
+      "valid_throttling_samples": 37
+    },
+    {
+      "path": "hpa55/telemetry/nasa-3-cpu_hpa-attempt01.jsonl",
+      "samples": 36,
+      "valid_cpu_samples": 36,
+      "valid_throttling_samples": 36
+    },
+    {
+      "path": "hpa70/telemetry/fifa-1-cpu_hpa-attempt01.jsonl",
+      "samples": 36,
+      "valid_cpu_samples": 36,
+      "valid_throttling_samples": 36
+    },
+    {
+      "path": "hpa70/telemetry/fifa-2-cpu_hpa-attempt01.jsonl",
+      "samples": 37,
+      "valid_cpu_samples": 37,
+      "valid_throttling_samples": 37
+    },
+    {
+      "path": "hpa70/telemetry/fifa-3-cpu_hpa-attempt01.jsonl",
+      "samples": 39,
+      "valid_cpu_samples": 39,
+      "valid_throttling_samples": 39
+    },
+    {
+      "path": "hpa70/telemetry/nasa-1-cpu_hpa-attempt01.jsonl",
+      "samples": 39,
+      "valid_cpu_samples": 39,
+      "valid_throttling_samples": 39
+    },
+    {
+      "path": "hpa70/telemetry/nasa-2-cpu_hpa-attempt01.jsonl",
+      "samples": 39,
+      "valid_cpu_samples": 39,
+      "valid_throttling_samples": 39
+    },
+    {
+      "path": "hpa70/telemetry/nasa-3-cpu_hpa-attempt01.jsonl",
+      "samples": 37,
+      "valid_cpu_samples": 37,
+      "valid_throttling_samples": 37
+    }
+  ]
+}

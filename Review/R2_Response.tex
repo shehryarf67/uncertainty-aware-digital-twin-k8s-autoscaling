@@ -13,38 +13,38 @@ A Single-Host Comparison of CPU HPA and Guarded Control
 \end{center}
 Thank you for the detailed review. We revised the manuscript around the completed matched-floor campaign. Below we distinguish changes supported by the archived experiments from the additional experiments needed before submission.
 \section*{T1. Matched-floor comparison and confounding}
-\textbf{Response.} We made the frozen 56-trial cohort the main comparison. Across 28 pairs with the same eight-replica floor, HPA passed 19 trials and guarded control 18. HPA used 32.9\% fewer desired pod-minutes (95\% CI 32.3--33.6\%). The paired SLO difference remains uncertain. We treat the earlier unequal-floor runs as diagnostic. Fixed-eight, fixed-twelve and tuned HPA/KEDA runs remain open.
+\textbf{Response.} We made the frozen 56-trial cohort the main comparison. Across 28 pairs with the same eight-replica floor, HPA passed 19 trials and guarded control 18. HPA used 32.9\% fewer desired pod-minutes (95\% CI 32.3--33.6\%). The paired SLO difference remains uncertain. We treat the earlier unequal-floor runs as diagnostic. The follow-up added fixed eight, fixed twelve and HPA variants. On the sustained workload fixed eight passed 0/5 and fixed twelve passed 2/4, while guarded control and HPA at 70\% with an eight-replica floor each passed 1/5. A KEDA tuning study remains open.
 
 \textbf{Manuscript locations.} Title, Abstract, Experimental Design and Results.
 
 \section*{T2. Strength of the baselines}
-\textbf{Response.} The original dual policy is now described as an internal diagnostic. Its latency margin alone made the feasibility check fail in 12 of 48 pilot decisions. The main comparator is native CPU HPA at its recorded 70\% target. A live published adaptive controller and a tuning sweep are still needed for a wider comparison.
+\textbf{Response.} The original dual policy is now described as an internal diagnostic. Its latency margin alone made the feasibility check fail in 12 of 48 pilot decisions. The main comparator is native CPU HPA at its recorded 70\% target. We added a 55\% CPU target, a slower scale-down configuration and a four-replica floor as separate checks. A systematic tuning sweep and a live published adaptive comparator remain open.
 
-\textbf{Manuscript locations.} Initial Controller Diagnosis, Experimental Design and Related Work.
+\textbf{Manuscript locations.} Initial Controller Diagnosis, Related Work and Baseline, Component and Trace Follow-up.
 
 \section*{T3. Trial duration and deployment realism}
-\textbf{Response.} We state that the 128-second window gives native HPA limited time to collect metrics and reconcile, and that a shared CPU may make replica capacity nonlinear. The five- and 24-second startup settings are configured delays. The record contains no multi-node measurements, long trace replay, realistic application benchmark or node-level contention telemetry.
+\textbf{Response.} We state that the 128-second window gives native HPA limited time to collect metrics and reconcile, and that a shared CPU may make replica capacity nonlinear. The five- and 24-second startup settings are configured delays. We added 18 matched 20-minute trials covering six rescaled NASA-HTTP and WorldCup98 windows. All 18 met the SLO. HPA at 70\% requested 38.2\% and 23.6\% fewer pod-minutes on NASA-HTTP and WorldCup98, respectively. Each trace has three pairs per HPA target. These trials use the same single-node K3s deployment and CPU-bound endpoint. Multi-node and realistic application benchmarks remain open.
 
-\textbf{Manuscript locations.} Discussion and Limitations and Matched Startup-Delay Trials.
+\textbf{Manuscript locations.} Matched Startup-Delay Trials, Baseline, Component and Trace Follow-up, and Discussion and Limitations.
 
 \section*{T4. Design-on-test and parameter sensitivity}
-\textbf{Response.} We distinguish the exploratory cohort designed after early outcomes from the later frozen seven-seed cohort. The latter reused several workloads and the same service. We report 16 additional threshold trials at 0.8C and 1.2C. The data do not independently vary headroom, cap, the two-replica increment or the floor. An independently held-out service and prospective evaluation remain open.
+\textbf{Response.} We distinguish the exploratory cohort designed after early outcomes from the later frozen seven-seed cohort. The latter reused several workloads and the same service. We report 16 additional threshold trials at 0.8C and 1.2C. The additional short cohort varies the HPA floor and disables the guarded increment in separate conditions. Headroom and the cap are still fixed. An independently held-out service and prospective evaluation remain open.
 
 \textbf{Manuscript locations.} Experimental Design and Expanded Matched-Floor and Threshold Results.
 
 \newpage
 \section*{T5. Replication, multiplicity and retries}
-\textbf{Response.} We identify the seven seed blocks as the resampling unit. Seeds affect trial order and within-cycle timing on four fixed schedules. We report paired intervals and post-hoc Holm correction across the three pooled endpoints. Adjusted p is 0.047 for desired allocation and 1.000 for both SLO endpoints. The 72 expanded trials passed validation. The earlier retry and replacement are disclosed separately. Exact attainment bounds for independent stochastic workloads remain open because the current runs cover a fixed schedule suite.
+\textbf{Response.} We identify the seven seed blocks as the resampling unit. Seeds affect trial order and within-cycle timing on four fixed schedules. We report paired intervals and post-hoc Holm correction across the three pooled endpoints. Adjusted p is 0.047 for desired allocation and 1.000 for both SLO endpoints. The 72 expanded trials passed validation. The earlier retry and replacement are disclosed separately. The separate follow-up retained 132 of 140 short conditions after 21 timing-invalid attempts. Eight conditions lacked a valid outcome. All 18 long trials passed validation. Exact attainment bounds for independent stochastic workloads remain open because the runs cover fixed schedules and selected trace windows.
 
 \textbf{Manuscript locations.} Experimental Design and Results.
 
 \section*{T6. Forecast coverage and component validation}
-\textbf{Response.} The live bound covered 150 of 195 matured forecasts (76.9\%). Its correction is the maximum recent error when its buffer holds up to forty values, and the study cannot establish the cause of individual misses. The isotonic mapping uses measured CPU cost in the validation block and serves as a diagnostic. We make no component-level compliance claim. The requested live ablations remain open.
+\textbf{Response.} The live bound covered 150 of 195 matured forecasts (76.9\%). Its correction is the maximum recent error when its buffer holds up to forty values, and the study cannot establish the cause of individual misses. The isotonic mapping uses measured CPU cost in the validation block and serves as a diagnostic. We make no component-level compliance claim. The short cohort adds single-component ablations of the margin, buffer replicas, hold, lead tracking, pressure, readiness, and horizon. Removing the margin increased abrupt-load violations by 4.33 percentage points (five pairs, descriptive 95\% interval 0.11 to 12.07, exact sign-flip p = 0.25). The sample and the number of comparisons limit component-level inference.
 
-\textbf{Manuscript locations.} Controller Revision, Live Demand-Bound Coverage and Development Capacity Checks.
+\textbf{Manuscript locations.} Controller Revision, Live Demand-Bound Coverage, Development Capacity Checks, and Baseline, Component and Trace Follow-up.
 
 \section*{T7. Allocation measures}
-\textbf{Response.} We integrated sampled ready counts in the 56 matched trials. HPA and guarded control averaged 18.58 and 26.90 sampled ready pod-minutes. Applying sixteen ready pods to both unobserved window edges gives 18.80 and 27.11, respectively. The evidence archive includes the replay script and workload summaries. CPU consumption, throttling and a multi-reserve Pareto analysis remain open.
+\textbf{Response.} We integrated sampled ready counts in the 56 matched trials. HPA and guarded control averaged 18.58 and 26.90 sampled ready pod-minutes. Applying sixteen ready pods to both unobserved window edges gives 18.80 and 27.11, respectively. The evidence archive includes the replay script and workload summaries. The long campaign records sampled node and pod CPU, pod memory and available CFS counters. These records support inspection of contention. A resource-cost model and a systematic multi-reserve Pareto analysis remain open.
 
 \textbf{Manuscript locations.} Secondary Allocation Diagnostics, Discussion and Reproducibility.
 
@@ -74,5 +74,5 @@ Thank you for the detailed review. We revised the manuscript around the complete
 
 \textbf{Manuscript locations.} Title and Discussion and Limitations.
 
-Submission status. This revision addresses the framing, reporting and analysis issues listed above. The requested stronger baselines, longer multi-node evaluation, held-out services, and live component ablations remain open.
+Submission status. This revision addresses the framing, reporting and analysis issues listed above. The follow-up adds fixed and HPA baseline checks, single-component live ablations and long trace replay on the existing node. A published adaptive comparator, multi-node evaluation and held-out services remain open.
 \end{document}
